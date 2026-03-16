@@ -1,0 +1,110 @@
+Date,Company,Business,Country,Value (USD),Derived products,is_ai_related
+1988-03-02,Network Innovations,Software,United States,—,Data Access Language (DAL),True
+1988-06-07,Orion Network Systems,Computer Software,United States,—,SNA*ps,False
+1988-06-27,Styleware[note 1],Computer software,United States,—,"AppleWorks GS, iWork, iLife",False
+1988-07-11,Nashoba Systems[note 1],Computer software,United States,—,FileMaker,False
+1989-01-03,Coral Software,Computer software,United States,—,Macintosh Common Lisp,False
+1997-02-07,NeXT,Unix-like hardware and software platform,United States,404000000,"Mac OS X/macOS, Darwin, iOS, tvOS, watchOS, audioOS, visionOS",True
+1997-09-02,Power Computing Corporation,Macintosh clones,United States,110000000,—,False
+1999-01-08,Xemplar Education,Software,United Kingdom,4926000,—,False
+1999-11-03,Raycer Graphics,Computer graphic chips,United States,15000000,—,False
+2000-01-07,NetSelector,Internet software,United States,—,—,False
+2000-04-11,Astarte-DVD Authoring Software[note 2],Software,Germany,—,"DVD Studio Pro, iDVD",False
+2001-05-11,bluebuzz,Internet service provider (ISP),United States,—,—,False
+2001-07-09,Spruce Technologies[note 4],Graphics software,United States,14900000,DVD Studio Pro,False
+2001-12-31,PowerSchool,Online info systems services,United States,66100000,PowerSchool,False
+2002-02-01,Nothing Real,Special effects software,United States,15000000,Shake,False
+2002-04-04,Zayante,FireWire chips and software,United States,"13,000,000[note 5]",FireWire,False
+2002-06-11,Silicon Grail Corp-Chalice[note 6][note 7],Digital effects software,United States,"20,000,000[note 8]",Motion,True
+2002-06-20,Propel Software,internet and network optimization for wireless carriers,United States,—,Safari,False
+2002-06-21,Prismo Graphics[note 7],Special-effects titling software for film and video,United States,"20,000,000[note 8]",LiveType,False
+2002-07-01,Emagic,Music production software,Germany,30000000,"Logic Pro, GarageBand",False
+2006-10-16,Silicon Color,Software,United States,—,Color,False
+2006-12-04,Proximity,Software,Australia,—,Final Cut Server,False
+2008-04-24,P.A. Semi,Semiconductors,United States,278000000,Apple SoC,False
+2009-07-07,Placebase,Maps,United States,—,Apple Maps,False
+2009-12-04,Lala.com,Music streaming,United States,17000000,"iCloud, iTunes Match",False
+2010-01-05,Quattro Wireless,Mobile advertising,United States,275000000,iAd,False
+2010-04-27,Siri,Voice control software,United States,—,Siri,True
+2010-04-27,Intrinsity,Semiconductors,United States,121000000,Apple SoC,False
+2010-05-10,Gipsy Moth Studios,Application Regionalization Firm,United States,12000000,"iPod, iPhone, iPad",False
+2010-07-14,Poly9,Web-based mapping,Canada,—,Apple Maps,False
+2010-09-14,IMSense,High-dynamic-range (HDR) photography,United Kingdom,—,iOS,False
+2010-09-20,Polar Rose,Facial recognition,Sweden,29000000,iOS,True
+2011-08-01,C3 Technologies,3D mapping,Sweden,267000000,Maps,False
+2011-12-20,Anobit,Flash memory,Israel,500000000,"iPod, iPhone, iPad",False
+2012-02-23,Chomp,App search engine,United States,50000000,App Store,False
+2012-06-02,Redmatica,Audio,Italy,—,"Logic Pro, GarageBand",True
+2012-07-27,AuthenTec,PC and mobile security products,United States,356000000,Touch ID,False
+2012-09-27,Particle,HTML5 Web app firm,United States,—,"iCloud, iAd",False
+2013-03-23,WiFiSlam,Indoor location,United States,20000000,Apple Maps,False
+2013-07-19,HopStop.com,Maps,United States,—,Apple Maps,False
+2013-07-19,Locationary,Maps,Canada,—,Apple Maps,False
+2013-08-01,Passif Semiconductor,Semiconductors,United States,—,Apple SoC,False
+2013-08-13,Matcha,Media discovery app,United States,—,TV app for Apple TV and iOS,False
+2013-08-22,Embark,Maps,United States,—,Apple Maps,False
+2013-08-28,AlgoTrim,Mobile data compression[citation needed],Sweden,—,iOS,True
+2013-10-03,Cue,Personal assistant,United States,50000000,Siri,False
+2013-11-24,PrimeSense,Structured-light 3D scanners,Israel,360000000,"Face ID, TrueDepth[70][71]",False
+2013-12-02,Topsy,Analytics,United States,200000000,"App Store, Apple Music, iTunes Store[73]",False
+2013-12-23,BroadMap,Maps,United States,—,Apple Maps,False
+2013-12-23,Catch.com,Software,United States,—,Siri,False
+2014-01-04,SnappyLabs,Photography software,United States,—,Camera,False
+2014-02-21,Burstly,Software testing,United States,—,"TestFlight, App Store",False
+2014-05-02,LuxVue Technology,microLED displays,United States,—,"MacBook Pro (Apple silicon), iPad Pro (5th generation)",False
+2014-06-06,Spotsetter,Social search engine,United States,—,Apple Maps,False
+2014-06-29,BookLamp,Book analytics,United States,—,iBooks,False
+2014-06-29,Swell,Music streaming,United States,30000000,Apple Music,False
+2014-08-01,Beats Electronics,"Headphones, music streaming (Beats Music)",United States,3000000000,"iPhone, iTunes, Apple Music",False
+2014-09-23,Prss,Digital magazine,Netherlands,—,Apple News[84],False
+2015-01-21,Semetric,Music analytics,United Kingdom,50000000,"Apple Music, iTunes Store",False
+2015-03-24,FoundationDB,Database,United States,—,iMessage Backend,True
+2015-04-14,LinX,Camera,Israel,20000000,iPhone Camera,False
+2016-01-07,Emotient,Emotion recognition,United States,—,"Face ID, Animoji[102]",True
+2016-01-28,LearnSprout,Education technology,United States,—,Classroom iPad App,False
+2016-01-29,Flyby Media,Augmented reality,United States,—,ARKit,False
+2016-02-03,LegbaCore,Platform security,United States,—,Exposed firmware exploit in Apple computers.[106],False
+2016-08-05,Turi,Machine learning,United States,200000000,"Xcode, Core ML",True
+2016-08-22,Gliimpse,Personal health info collection company,United States,—,"HealthKit, CareKit, ResearchKit",False
+2016-09-22,Tuplejump,Machine learning,India,—,"Siri, CoreML",True
+2016-12-01,Indoor.io,Indoor mapping and navigation,Finland,—,"Maps, Project Titan",False
+2017-03-23,Workflow,Automation and scripting app,United States,—,Shortcuts,False
+2017-05-08,Beddit,Sleep tracking hardware,Finland,—,"iOS, watchOS, Apple Watch",False
+2017-05-13,Lattice Data,Artificial intelligence,United States,200000000,Photos,True
+2017-06-16,SensoMotoric Instruments,Eye tracking hardware and software,Germany,—,ARKit,False
+2017-09-22,Vrvana,Augmented reality head-mounted display,Canada,30000000,ARKit,False
+2017-09-29,Regaind,Computer vision,France,—,Photos,True
+2017-11-09,InVisage Technologies,Quantum dot-based image sensors,United States,—,"iPhone, iPad",True
+2017-12-05,Pop Up Archive,Tools for searching digital spoken words,United States,—,"iTunes, Apple Music",False
+2017-12-10,Silicon Valley Data Science,"Data science, data engineering, analytics",United States,—,Digital Advertising,True
+2018-01-02,Buddybuild,"Continuous integration, debugging, and testing for mobile apps.",Canada,—,"Xcode, TestFlight",False
+2018-03-12,Texture,Digital magazine subscription service,United States,—,Apple News+,False
+2018-08-29,Akonia Holographics,Lenses for augmented reality glasses,United States,—,—,False
+2018-09-24,Shazam,Music and Image recognition,United Kingdom,400000000,"iTunes, Siri, Apple Music",True
+2018-10-11,Dialog Semiconductor (portions),Chip development,United Kingdom,600000000,Apple silicon,False
+2018-12-07,Platoon,Artist development,United Kingdom,—,—,False
+2019-02-15,PullString,Speech technology,United States,—,Siri; Company also known as ToyTalk[150],True
+2019-03-21,Stamplay,Backend workflow development,Italy,5600000,—,False
+2019-06-25,Drive.ai,Autonomous vehicles,United States,—,—,True
+2019-07-25,Intel's smartphone modem business,Smartphone modems,United Kingdom,1000000000,Apple SoC,False
+2019-10-03,IKinema,Motion capture,United Kingdom,—,—,False
+2019-12-12,Spectral Edge,Low-light photography,United Kingdom,—,iPhone,False
+2020-01-15,Xnor.ai,"Edge computing, artificial intelligence",United States,200000000,—,True
+2020-03-31,Dark Sky,Weather forecasting and app,United States,—,"Weather (Apple), WeatherKit framework",False
+2020-04-03,Voysis,Artificial intelligence/voice assistant,Ireland,—,Siri,True
+2020-05-14,NextVR,Virtual reality events,United States,100000000,Apple Vision Pro,True
+2020-06-24,Fleetsmith,Mobile device management,United States,—,Apple Business Essentials,False
+2020-07-31,Mobeewave,Payments startup,Canada,100000000,iPhone,False
+2020-08-20,Camerai,AR,Israel,—,Apple Vision Pro,True
+2020-08-25,Spaces,VR startup,United States,—,Apple Vision Pro,True
+2021-01-15,Curious AI,Core AI startup,Finland,—,Core ML,True
+2021-08-30,Primephonic,Classical music streaming service,Netherlands,—,Apple Music Classical,False
+2022-02-07,AI Music,Music production,United Kingdom,—,Apple Music,True
+2022-03-23,Credit Kudos inc,Fintech,United Kingdom,150000000,Apple Card,False
+2023-06-05,Mira Labs,Augmented reality,United States,—,Apple Vision Pro,True
+2023-09-05,BIS Records,Record label,Sweden,—,Apple Music,False
+2023-12-17,Datakalab,Data compression and image analysis,France,—,,True
+2024-03-14,DarwinAI,Artificial intelligence,Canada,,,True
+2024-11-01,Pixelmator Team,Digital art and photography software,Lithuania,,,False
+2025-05-27,RAC7,Video game development,Canada,,Apple Arcade,False
+2026-01-29,Q.ai,Artificial intelligence,Israel,2000000000,,True
