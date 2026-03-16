@@ -1,0 +1,13 @@
+date,team_member,phase,task,output_file,status,notes
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Fetch AAPL daily stock price 2018–2025,datasets/aapl_yfinance_2018_2025.csv,Done,Via yfinance
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Fetch S&P 500 daily price 2018–2025,datasets/sp500_2018_2025.csv,Done,Via yfinance ^GSPC
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Fetch NASDAQ daily price 2018–2025,datasets/nasdaq_2018_2025.csv,Done,Via yfinance ^IXIC
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Fetch VIX volatility index 2018–2025,datasets/vix_2018_2025.csv,Done,Via yfinance ^VIX
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Fetch Google Trends — Apple AI + Apple Intelligence (monthly 2018–2025),datasets/trends_apple_ai_intelligence.csv,Done,Via pytrends
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Fetch Google Trends — Siri AI + ChatGPT (monthly),datasets/trends_siri_ai.csv,Done,Via pytrends
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Fetch Google Trends — iPhone + MacBook baseline (monthly),datasets/trends_hardware_baseline.csv,Done,Via pytrends
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Fetch Google Trends — Apple Intelligence weekly 2015–2024,datasets/trends_apple_intelligence_2015_2024.csv,Done,Via pytrends — 524 weekly rows
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Curate Apple AI acquisitions list,datasets/apple_acquisitions_ai.csv,Done,Wikipedia sourced
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Compile Apple R&D spending annual 2015–2024,datasets/apple_rd_spending.csv,Done,Apple annual reports
+2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Create key events timeline,datasets/key_events_timeline.csv,Done,Manually curated — 24 events
+2026-03-16,Kudomo-Abasi,Project Setup,Write instructions.md and progress_log.csv,instructions.md / progress_log.csv,Done,Project flow guide created
