@@ -18,6 +18,6 @@ Date,Company,Business,Country,Value (USD),Derived products,is_ai_related
 2021-01-15,Curious AI,Core AI startup,Finland,—,Core ML,True
 2022-02-07,AI Music,Music production,United Kingdom,—,Apple Music,True
 2023-06-05,Mira Labs,Augmented reality,United States,—,Apple Vision Pro,True
-2023-12-17,Datakalab,Data compression and image analysis,France,—,,True
-2024-03-14,DarwinAI,Artificial intelligence,Canada,,,True
-2026-01-29,Q.ai,Artificial intelligence,Israel,2000000000,,True
+2023-12-17,Datakalab,Data compression and image analysis,France,—,Apple Intelligence,True
+2024-03-14,DarwinAI,Artificial intelligence,Canada,—,Apple Intelligence,True
+2026-01-29,Q.ai,Artificial intelligence,Israel,2000000000,Siri; AirPods,True

@@ -83,13 +83,13 @@ Date,Company,Business,Country,Value (USD),Derived products,is_ai_related
 2018-09-24,Shazam,Music and Image recognition,United Kingdom,400000000,"iTunes, Siri, Apple Music",True
 2018-10-11,Dialog Semiconductor (portions),Chip development,United Kingdom,600000000,Apple silicon,False
 2018-12-07,Platoon,Artist development,United Kingdom,—,—,False
-2019-02-15,PullString,Speech technology,United States,—,Siri; Company also known as ToyTalk[150],True
+2019-02-15,PullString,Speech technology,United States,30000000,Siri; Company also known as ToyTalk[150],True
 2019-03-21,Stamplay,Backend workflow development,Italy,5600000,—,False
-2019-06-25,Drive.ai,Autonomous vehicles,United States,—,—,True
+2019-06-25,Drive.ai,Autonomous vehicles,United States,—,Project Titan,True
 2019-07-25,Intel's smartphone modem business,Smartphone modems,United Kingdom,1000000000,Apple SoC,False
 2019-10-03,IKinema,Motion capture,United Kingdom,—,—,False
 2019-12-12,Spectral Edge,Low-light photography,United Kingdom,—,iPhone,False
-2020-01-15,Xnor.ai,"Edge computing, artificial intelligence",United States,200000000,—,True
+2020-01-15,Xnor.ai,"Edge computing, artificial intelligence",United States,200000000,Apple Intelligence; Neural Engine,True
 2020-03-31,Dark Sky,Weather forecasting and app,United States,—,"Weather (Apple), WeatherKit framework",False
 2020-04-03,Voysis,Artificial intelligence/voice assistant,Ireland,—,Siri,True
 2020-05-14,NextVR,Virtual reality events,United States,100000000,Apple Vision Pro,True
@@ -103,8 +103,8 @@ Date,Company,Business,Country,Value (USD),Derived products,is_ai_related
 2022-03-23,Credit Kudos inc,Fintech,United Kingdom,150000000,Apple Card,False
 2023-06-05,Mira Labs,Augmented reality,United States,—,Apple Vision Pro,True
 2023-09-05,BIS Records,Record label,Sweden,—,Apple Music,False
-2023-12-17,Datakalab,Data compression and image analysis,France,—,,True
-2024-03-14,DarwinAI,Artificial intelligence,Canada,,,True
-2024-11-01,Pixelmator Team,Digital art and photography software,Lithuania,,,False
-2025-05-27,RAC7,Video game development,Canada,,Apple Arcade,False
-2026-01-29,Q.ai,Artificial intelligence,Israel,2000000000,,True
+2023-12-17,Datakalab,Data compression and image analysis,France,—,Apple Intelligence,True
+2024-03-14,DarwinAI,Artificial intelligence,Canada,—,Apple Intelligence,True
+2024-11-01,Pixelmator Team,Digital art and photography software,Lithuania,—,Pixelmator Pro; Photomator,False
+2025-05-27,RAC7,Video game development,Canada,—,Apple Arcade,False
+2026-01-29,Q.ai,Artificial intelligence,Israel,2000000000,Siri; AirPods,True
