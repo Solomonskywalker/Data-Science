@@ -11,3 +11,5 @@ date,team_member,phase,task,output_file,status,notes
 2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Compile Apple R&D spending annual 2015–2024,datasets/apple_rd_spending.csv,Done,Apple annual reports
 2026-03-16,Kudomo-Abasi,Phase 1 — Data Collection,Create key events timeline,datasets/key_events_timeline.csv,Done,Manually curated — 24 events
 2026-03-16,Kudomo-Abasi,Project Setup,Write instructions.md and progress_log.csv,instructions.md / progress_log.csv,Done,Project flow guide created
+2026-03-17,Claude (AI),Project Setup,Reviewed all project docs (README / instructions / objectives / presentation_template),—,Done,Full project context read before planning
+2026-03-17,Claude (AI),Project Setup,Wrote ACTION_PLAN.md — full roadmap from Phase 2 to presentation,ACTION_PLAN.md,Done,Covers EDA / analysis / visuals / presentation with ASCII diagrams + execution timeline + blocker table
