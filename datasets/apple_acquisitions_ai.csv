@@ -8,9 +8,9 @@ Date,Company,Business,Country,Value (USD),Derived products,is_ai_related
 2017-11-09,InVisage Technologies,Quantum dot-based image sensors,United States,—,"iPhone, iPad",True
 2017-12-10,Silicon Valley Data Science,"Data science, data engineering, analytics",United States,—,Digital Advertising,True
 2018-09-24,Shazam,Music and Image recognition,United Kingdom,400000000,"iTunes, Siri, Apple Music",True
-2019-02-15,PullString,Speech technology,United States,—,Siri; Company also known as ToyTalk[150],True
-2019-06-25,Drive.ai,Autonomous vehicles,United States,—,—,True
-2020-01-15,Xnor.ai,"Edge computing, artificial intelligence",United States,200000000,—,True
+2019-02-15,PullString,Speech technology,United States,30000000,Siri; Company also known as ToyTalk[150],True
+2019-06-25,Drive.ai,Autonomous vehicles,United States,—,Project Titan,True
+2020-01-15,Xnor.ai,"Edge computing, artificial intelligence",United States,200000000,Apple Intelligence; Neural Engine,True
 2020-04-03,Voysis,Artificial intelligence/voice assistant,Ireland,—,Siri,True
 2020-05-14,NextVR,Virtual reality events,United States,100000000,Apple Vision Pro,True
 2020-08-20,Camerai,AR,Israel,—,Apple Vision Pro,True
