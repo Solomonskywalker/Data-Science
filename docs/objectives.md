@@ -150,3 +150,20 @@ Mention Objectives 3, 5, 7, and 8 briefly as supporting evidence or in the Key I
 - **Metric:** R², MAE
 - **Why this model:** Simple, interpretable, directly answers whether search interest predicts returns
 
+---
+
+## Refined Objective Outline (Slide-Ready)
+
+1. Establish whether AI search demand leads AAPL momentum (Objectives 1 and 3).
+2. Quantify the size and duration of the Apple Intelligence AI premium (Objective 2).
+3. Test whether Apple execution fundamentals support the valuation move (Objectives 4 and 5).
+4. Compare predictive power of AI signals versus hardware signals (Objective 6).
+5. Evaluate risk behavior around AI hype and divergence periods (Objectives 7 and 8).
+
+## Draft Key Findings Text (For Presentation)
+
+1. AI search attention behaved as an early signal, with peak usefulness in short lead windows.
+2. The June 10, 2024 Apple Intelligence launch corresponded with a measurable post-event uplift versus baseline market movement.
+3. Apple's multi-year R&D build-up and acquisition strategy support the view that the AI premium had a fundamentals anchor.
+4. AI-related search variables became stronger predictors than legacy hardware-search variables after 2022.
+5. Not all search spikes converted into returns; divergence periods are important for risk framing and interpretation.

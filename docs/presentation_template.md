@@ -14,6 +14,8 @@
 | 1 | Kudomo-Abasi Ekapenyong | | |
 | 2 | Solomon | | |
 | 3 | Dovlet Rustemov | | |
+| 4 | Mahissa | | |
+
 
 ---
 
@@ -155,3 +157,14 @@ Bar + line combo: R&D spend ($B) bars by year, AAPL year-end price as line
 | 3 | Apple Inc. Annual Reports — R&D spending figures |
 | 4 | Wikipedia — List of Apple acquisitions |
 | 5 | Python libraries: `pandas`, `numpy`, `matplotlib`, `seaborn`, `scikit-learn`, `yfinance`, `pytrends` |
+
+---
+
+## Delivery Ownership (Who Speaks on What)
+
+| Member | Primary Slides | Responsibility |
+|---|---|---|
+| Kudomo-Abasi | Slides 1, 2, 10, 12 | Objectives framing, key findings narrative, final conclusion |
+| Solomon | Slides 3, 5 | Data inventory, data cleaning summary, integration checks |
+| Dovlet | Slides 4, 11, 13 | Data understanding, model explanation, references/method defense |
+| Mahissa | Slides 6, 7, 8, 9 | Build and present all core charts and visual interpretation |
