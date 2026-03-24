@@ -1,0 +1,19 @@
+dataset,column,min,max,negative_count
+aapl_yfinance_2018_2025.csv,close,33.76808547973633,285.9224548339844,0
+aapl_yfinance_2018_2025.csv,high,34.606409542440964,288.35019153510143,0
+aapl_yfinance_2018_2025.csv,low,33.72296262600118,283.0351573834178,0
+aapl_yfinance_2018_2025.csv,open,34.19318320289865,285.9324708384744,0
+aapl_yfinance_2018_2025.csv,volume,17910600.0,426510000.0,0
+sp500_2018_2025.csv,close,2237.39990234375,6932.0498046875,0
+nasdaq_2018_2025.csv,close,6192.919921875,23958.470703125,0
+vix_2018_2025.csv,close,9.149999618530272,82.69000244140625,0
+trends_apple_ai_intelligence.csv,Apple Intelligence,0.0,68.0,0
+trends_apple_ai_intelligence.csv,Apple AI,0.0,100.0,0
+trends_siri_ai.csv,Siri AI,0.0,0.0,0
+trends_siri_ai.csv,ChatGPT,0.0,100.0,0
+trends_hardware_baseline.csv,iPhone,49.0,100.0,0
+trends_hardware_baseline.csv,MacBook,6.0,10.0,0
+apple_acquisitions_ai.csv,is_ai_related,1.0,1.0,0
+apple_rd_spending.csv,rd_spending_billions,8.07,31.37,0
+apple_rd_spending.csv,revenue_billions,215.6,394.3,0
+apple_rd_spending.csv,rd_pct_of_revenue,3.45,8.02,0

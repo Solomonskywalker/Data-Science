@@ -1,0 +1,1 @@
+Data types: daily prices, monthly trends, annual R&D, event timelines.

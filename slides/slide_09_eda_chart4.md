@@ -1,0 +1,1 @@
+/Users/kudomo-abasiekpo/Documents/ME/data-science/assets/charts/chart_04_rd_spend_stock.png

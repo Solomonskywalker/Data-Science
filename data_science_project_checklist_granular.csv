@@ -1,0 +1,139 @@
+Phase,Section,Task_ID,Task,Dataset(s),Output,Depends_On,Notes,Priority,Status
+00_Project_Setup,Repo Audit,SETUP-001,Confirm which AAPL file is the official primary stock dataset used in analysis,AAPL / archive / current datasets,One official AAPL source selected and documented,,User says AAPL is from Kaggle; make that explicit in docs and slides,High,Done
+00_Project_Setup,Repo Audit,SETUP-002,"Create a source register with source URL, file name, time range, frequency, and citation for every dataset",All datasets,dataset_source_register.csv,SETUP-001,Needed for Slide 3 and References,High,Done
+00_Project_Setup,Repo Audit,SETUP-003,"List every CSV in datasets/ and archive/ and mark it as Active, Supporting, or Archived",All datasets,dataset_inventory.csv,SETUP-001,Avoid confusion during notebook merges,High,Done
+00_Project_Setup,Repo Audit,SETUP-004,Create progress_log.csv and start logging task completions,Project management,progress_log.csv,,One row per completed task,Medium,Done
+00_Project_Setup,Repo Audit,SETUP-005,"Create a data_dictionary.csv with column name, type, meaning, units, and frequency",All datasets,data_dictionary.csv,SETUP-002,Strong for Data Understanding slide,High,Done
+01_Data_Validation,Validation,VAL-001,Validate that each active dataset opens correctly and has readable headers,All active datasets,validation_report_open.csv,,"Check encoding, delimiter, and header row",High,Done
+01_Data_Validation,Validation,VAL-002,Check missing values per column,All active datasets,validation_missing_values.csv,VAL-001,Count and % missing,High,Done
+01_Data_Validation,Validation,VAL-003,Check duplicate rows and duplicate dates,All active datasets,validation_duplicates.csv,VAL-001,Important for time series,High,Done
+01_Data_Validation,Validation,VAL-004,Check date column types and convert to datetime,All time-series datasets,validated date columns,VAL-001,Use one standard date format,High,Done
+01_Data_Validation,Validation,VAL-005,Check min/max date coverage for each dataset,All active datasets,validation_date_ranges.csv,VAL-004,Needed before merges,High,Done
+01_Data_Validation,Validation,VAL-006,"Check whether each dataset frequency is daily, monthly, annual, or event-based",All active datasets,validation_frequency.csv,VAL-004,Needed for merge logic,High,Done
+01_Data_Validation,Validation,VAL-007,Check numeric columns for impossible values or out-of-range values,All active datasets,validation_outliers.csv,VAL-001,"Examples: negative volume, dates beyond study window",High,Done
+01_Data_Validation,Validation,VAL-008,Remove or flag rows outside the official study window,All active datasets,filtered datasets,VAL-005,Project window should be stated clearly,High,Done
+01_Data_Validation,Validation,VAL-009,Check consistent naming for Apple Intelligence / Apple AI / Siri AI / acquisitions labels,Trend + event datasets,validation_label_consistency.csv,VAL-001,Fix inconsistent labels before analysis,High,Done
+01_Data_Validation,Validation,VAL-010,Write one validation summary markdown cell per dataset,All active datasets,Notebook notes,VAL-001,Useful for presentation narration,High,Done
+02_Data_Cleaning,AAPL Cleaning,CLN-AAPL-001,Load official AAPL dataset using the correct header row,AAPL stock dataset,clean_aapl_stage1.csv,VAL-001,"If multi-header exists, skip top rows or set correct header",High,Done
+02_Data_Cleaning,AAPL Cleaning,CLN-AAPL-002,"Rename AAPL columns to a standard schema: date, open, high, low, close, adj_close, volume",AAPL stock dataset,clean_aapl_stage2.csv,CLN-AAPL-001,Use snake_case,High,Done
+02_Data_Cleaning,AAPL Cleaning,CLN-AAPL-003,Sort AAPL by date ascending,AAPL stock dataset,sorted AAPL dataset,CLN-AAPL-002,Time-series safe order,High,Done
+02_Data_Cleaning,AAPL Cleaning,CLN-AAPL-004,Drop exact duplicate AAPL rows,AAPL stock dataset,deduplicated AAPL dataset,CLN-AAPL-003,Keep last if exact duplicate,High,Done
+02_Data_Cleaning,AAPL Cleaning,CLN-AAPL-005,Check for missing trading days only against market calendar expectations,AAPL stock dataset,AAPL gap check report,CLN-AAPL-003,Do not treat weekends as missing,High,Done
+02_Data_Cleaning,AAPL Cleaning,CLN-AAPL-006,Confirm close and volume are numeric,AAPL stock dataset,typed AAPL dataset,CLN-AAPL-002,Cast safely,High,Done
+02_Data_Cleaning,AAPL Cleaning,CLN-AAPL-007,Save final clean AAPL file,AAPL stock dataset,clean_aapl.csv,CLN-AAPL-006,Use this everywhere downstream,High,Done
+02_Data_Cleaning,S&P 500 Cleaning,CLN-SP500-001,Load S&P 500 dataset using the correct header row,S&P 500,clean_sp500_stage1.csv,VAL-001,yfinance exports may include extra header rows,High,Done
+02_Data_Cleaning,S&P 500 Cleaning,CLN-SP500-002,"Rename S&P 500 columns to standard schema: date, close",S&P 500,clean_sp500_stage2.csv,CLN-SP500-001,Keep only required columns for benchmark use,High,Done
+02_Data_Cleaning,S&P 500 Cleaning,CLN-SP500-003,"Sort, deduplicate, and cast close to numeric for S&P 500",S&P 500,clean_sp500.csv,CLN-SP500-002,Final benchmark file,High,Done
+02_Data_Cleaning,NASDAQ Cleaning,CLN-NASDAQ-001,Load NASDAQ dataset using the correct header row,NASDAQ,clean_nasdaq_stage1.csv,VAL-001,yfinance exports may include extra header rows,High,Done
+02_Data_Cleaning,NASDAQ Cleaning,CLN-NASDAQ-002,"Rename NASDAQ columns to standard schema: date, close",NASDAQ,clean_nasdaq_stage2.csv,CLN-NASDAQ-001,Keep only required columns for benchmark use,High,Done
+02_Data_Cleaning,NASDAQ Cleaning,CLN-NASDAQ-003,"Sort, deduplicate, and cast close to numeric for NASDAQ",NASDAQ,clean_nasdaq.csv,CLN-NASDAQ-002,Final benchmark file,High,Done
+02_Data_Cleaning,VIX Cleaning,CLN-VIX-001,Load VIX dataset using the correct header row,VIX,clean_vix_stage1.csv,VAL-001,yfinance exports may include extra header rows,High,Done
+02_Data_Cleaning,VIX Cleaning,CLN-VIX-002,"Rename VIX columns to standard schema: date, close",VIX,clean_vix_stage2.csv,CLN-VIX-001,Keep only required columns for benchmark use,High,Done
+02_Data_Cleaning,VIX Cleaning,CLN-VIX-003,"Sort, deduplicate, and cast close to numeric for VIX",VIX,clean_vix.csv,CLN-VIX-002,Final benchmark file,High,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-AI-001,Load Apple AI / Apple Intelligence trends trends file and confirm monthly date index,trends_apple_ai_intelligence.csv,clean_ai_trends_stage1.csv,VAL-001,Trends should stay monthly,High,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-AI-002,Rename columns to standard snake_case names for Apple AI / Apple Intelligence trends,trends_apple_ai_intelligence.csv,clean_ai_trends_stage2.csv,CLN-AI-001,"Examples: apple_ai, apple_intelligence, iphone, macbook",High,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-AI-003,Confirm trend values are numeric and within 0-100 for Apple AI / Apple Intelligence trends,trends_apple_ai_intelligence.csv,validated ai trends,CLN-AI-002,Flag any values outside Google Trends scale,Medium,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-AI-004,Identify flat or low-information columns in Apple AI / Apple Intelligence trends,trends_apple_ai_intelligence.csv,ai trends quality note,CLN-AI-003,Examples: all-zero or near-zero columns may be dropped,High,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-HW-001,Load iPhone / MacBook hardware trends trends file and confirm monthly date index,trends_hardware_baseline.csv,clean_hw_trends_stage1.csv,VAL-001,Trends should stay monthly,High,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-HW-002,Rename columns to standard snake_case names for iPhone / MacBook hardware trends,trends_hardware_baseline.csv,clean_hw_trends_stage2.csv,CLN-HW-001,"Examples: apple_ai, apple_intelligence, iphone, macbook",High,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-HW-003,Confirm trend values are numeric and within 0-100 for iPhone / MacBook hardware trends,trends_hardware_baseline.csv,validated hw trends,CLN-HW-002,Flag any values outside Google Trends scale,Medium,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-HW-004,Identify flat or low-information columns in iPhone / MacBook hardware trends,trends_hardware_baseline.csv,hw trends quality note,CLN-HW-003,Examples: all-zero or near-zero columns may be dropped,High,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-SIRI-001,Load Siri AI / ChatGPT trends trends file and confirm monthly date index,trends_siri_ai.csv,clean_siri_trends_stage1.csv,VAL-001,Trends should stay monthly,High,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-SIRI-002,Rename columns to standard snake_case names for Siri AI / ChatGPT trends,trends_siri_ai.csv,clean_siri_trends_stage2.csv,CLN-SIRI-001,"Examples: apple_ai, apple_intelligence, iphone, macbook",High,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-SIRI-003,Confirm trend values are numeric and within 0-100 for Siri AI / ChatGPT trends,trends_siri_ai.csv,validated siri trends,CLN-SIRI-002,Flag any values outside Google Trends scale,Medium,Done
+02_Data_Cleaning,Google Trends Cleaning,CLN-SIRI-004,Identify flat or low-information columns in Siri AI / ChatGPT trends,trends_siri_ai.csv,siri trends quality note,CLN-SIRI-003,Examples: all-zero or near-zero columns may be dropped,High,Done
+02_Data_Cleaning,R&D Cleaning,CLN-RD-001,Load Apple R&D dataset and confirm annual fiscal-year structure,apple_rd_spending.csv,clean_rd_stage1.csv,VAL-001,Keep annual granularity,High,Done
+02_Data_Cleaning,R&D Cleaning,CLN-RD-002,Rename columns to standard schema and cast to numeric,apple_rd_spending.csv,clean_rd.csv,CLN-RD-001,Preserve fiscal_year and rd_pct_of_revenue,High,Done
+02_Data_Cleaning,Acquisition Cleaning,CLN-ACQ-001,Load acquisitions dataset and standardize column names,apple_acquisitions_ai.csv,clean_acquisitions_stage1.csv,VAL-001,"Standardize to date, company, business, country, value_usd, derived_products, is_ai_related",High,Done
+02_Data_Cleaning,Acquisition Cleaning,CLN-ACQ-002,Remove or flag acquisitions outside the official study window,apple_acquisitions_ai.csv,clean_acquisitions_stage2.csv,CLN-ACQ-001,Do not keep future rows if study ends earlier,High,Done
+02_Data_Cleaning,Acquisition Cleaning,CLN-ACQ-003,Review every acquisition and confirm whether is_ai_related label is defensible,apple_acquisitions_ai.csv,acquisition_label_review.csv,CLN-ACQ-001,This avoids weak presentation questions,High,Done
+02_Data_Cleaning,Acquisition Cleaning,CLN-ACQ-004,Standardize value_usd field and mark undisclosed values as null,apple_acquisitions_ai.csv,clean_acquisitions.csv,CLN-ACQ-001,Use dates even when values are missing,Medium,Done
+02_Data_Cleaning,Event Timeline Cleaning,CLN-EVT-001,Load key events timeline and confirm event categories are consistent,key_events_timeline.csv,clean_events_stage1.csv,VAL-001,Categories should be limited and reusable,High,Done
+02_Data_Cleaning,Event Timeline Cleaning,CLN-EVT-002,Cross-check event dates against acquisitions and major AI events for consistency,key_events_timeline.csv + acquisitions,event_date_reconciliation.csv,CLN-EVT-001,Fix internal date mismatches before charts,High,Done
+02_Data_Cleaning,Event Timeline Cleaning,CLN-EVT-003,Create final cleaned event timeline file,key_events_timeline.csv,clean_events.csv,CLN-EVT-002,Use for markers and event flags,High,Done
+03_Data_Integration,Master Datasets,INT-001,"Create a daily master dataset by merging clean AAPL, S&P 500, NASDAQ, VIX, and event flags on date",clean_aapl + clean_sp500 + clean_nasdaq + clean_vix + clean_events,master_daily.csv,CLN-AAPL-007; CLN-SP500-003; CLN-NASDAQ-003; CLN-VIX-003; CLN-EVT-003,Keep one row per trading day,High,Done
+03_Data_Integration,Master Datasets,INT-002,"Create a monthly AAPL dataset from daily prices (month-end close, monthly return, monthly volume summary)",clean_aapl.csv,aapl_monthly.csv,CLN-AAPL-007,Use month-end logic consistently,High,Done
+03_Data_Integration,Master Datasets,INT-003,"Create monthly benchmark datasets from S&P 500, NASDAQ, and VIX",clean_sp500 + clean_nasdaq + clean_vix,benchmarks_monthly.csv,CLN-SP500-003; CLN-NASDAQ-003; CLN-VIX-003,Use comparable month-end or month-average metrics,High,Done
+03_Data_Integration,Master Datasets,INT-004,Merge monthly AAPL + monthly benchmarks + monthly trend datasets into one analysis table,aapl_monthly + benchmarks_monthly + trend files,master_monthly.csv,INT-002; INT-003; CLN-AI-004; CLN-HW-004; CLN-SIRI-004,One row per month,High,Done
+03_Data_Integration,Master Datasets,INT-005,Keep annual R&D as a separate annual table rather than forcing it into daily merges,clean_rd.csv,master_annual.csv,CLN-RD-002,Avoid inappropriate frequency mixing,High,Done
+03_Data_Integration,Master Datasets,INT-006,"After each merge, check row counts, unmatched dates, and missing columns created by the join",All master datasets,merge_quality_report.csv,INT-001; INT-004,This is a required sanity check,High,Done
+04_Feature_Engineering,Features,FEAT-001,Create AAPL daily return = close_t / close_t-1 - 1,clean_aapl.csv,aapl daily return column,CLN-AAPL-007,Core target/EDA metric,High,Done
+04_Feature_Engineering,Features,FEAT-002,Create AAPL log return,clean_aapl.csv,aapl log return column,CLN-AAPL-007,Optional but useful for some plots,High,Done
+04_Feature_Engineering,Features,FEAT-003,"Create AAPL rolling 7-day, 30-day, and 90-day moving averages",clean_aapl.csv,MA feature columns,CLN-AAPL-007,Useful for trend plots,High,Done
+04_Feature_Engineering,Features,FEAT-004,Create AAPL rolling 30-day volatility from daily returns,clean_aapl.csv,rolling_vol_30d,FEAT-001,Needed for volatility objective,High,Done
+04_Feature_Engineering,Features,FEAT-005,Create monthly AAPL return,aapl_monthly.csv,aapl_monthly_return,INT-002,Primary monthly target,High,Done
+04_Feature_Engineering,Features,FEAT-006,Create S&P 500 monthly return,benchmarks_monthly.csv,sp500_monthly_return,INT-003,Benchmark for abnormal return,High,Done
+04_Feature_Engineering,Features,FEAT-007,Create NASDAQ monthly return,benchmarks_monthly.csv,nasdaq_monthly_return,INT-003,Tech benchmark,High,Done
+04_Feature_Engineering,Features,FEAT-008,Create VIX monthly average and monthly change,benchmarks_monthly.csv,vix_monthly_avg and vix_monthly_change,INT-003,Control variable,High,Done
+04_Feature_Engineering,Features,FEAT-009,Create abnormal monthly return = AAPL monthly return - S&P 500 monthly return,master_monthly.csv,abnormal_return_monthly,INT-004; FEAT-005; FEAT-006,Strong for event framing,High,Done
+04_Feature_Engineering,Features,FEAT-010,Create AI search composite (document exact formula),AI trend datasets,ai_search_composite,INT-004,Example: weighted or simple average of apple_ai and apple_intelligence,High,Done
+04_Feature_Engineering,Features,FEAT-011,Create hardware search composite (document exact formula),Hardware trend datasets,hardware_search_composite,INT-004,Example: average of iphone and macbook,High,Done
+04_Feature_Engineering,Features,FEAT-012,Create ChatGPT comparison feature if retained,Siri AI / ChatGPT trends,chatgpt_search_feature,INT-004,Keep only if analytically useful,High,Done
+04_Feature_Engineering,Features,FEAT-013,"Create lagged AI search features for 1, 2, 3, 6, and 12 months",master_monthly.csv,ai_search_lag_1/2/3/6/12,FEAT-010,Critical for leading-indicator test,High,Done
+04_Feature_Engineering,Features,FEAT-014,"Create lagged hardware search features for 1, 2, and 3 months",master_monthly.csv,hardware_search_lag_1/2/3,FEAT-011,Useful comparison baseline,High,Done
+04_Feature_Engineering,Features,FEAT-015,Create pre_WWDC_2024 and post_WWDC_2024 indicator variables,master_daily + master_monthly,WWDC dummy flags,INT-001; INT-004,Supports event study and divergence logic,High,Done
+04_Feature_Engineering,Features,FEAT-016,"Create event-category flags: apple_ai_event, iphone_launch_event, macro_event, regulatory_event, acquisition_event",clean_events + masters,event flag columns,CLN-EVT-003; INT-001; INT-004,Useful for markers and grouping,High,Done
+04_Feature_Engineering,Features,FEAT-017,Create acquisition window identifiers around each acquisition date (-15 to +15 trading days),clean_acquisitions + master_daily,acquisition windows table,CLN-ACQ-004; INT-001,Needed for acquisition event study,High,Done
+04_Feature_Engineering,Features,FEAT-018,Create year-end AAPL close for joining with annual R&D,clean_aapl.csv,year_end_close_by_year.csv,CLN-AAPL-007,Supports annual correlation,High,Done
+04_Feature_Engineering,Features,FEAT-019,Create z-score standardized versions of search features for comparability,master_monthly.csv,"z_ai_search, z_hardware_search",INT-004,Optional but helpful,High,Done
+04_Feature_Engineering,Features,FEAT-020,Create divergence flag where search is high but return is negative,master_monthly.csv,divergence_flag,FEAT-005; FEAT-010,Use explicit threshold and document it,High,Done
+05_EDA,Notebook 01_eda,EDA-001,Open 01_eda.ipynb and write project objective markdown at the top,Notebook 01_eda,Objective section,SETUP-002,Keep the notebook self-explanatory,High,Done
+05_EDA,Notebook 01_eda,EDA-002,Load every cleaned dataset from disk in one import section,All cleaned datasets,Reusable notebook setup,CLN-AAPL-007,No raw-file ambiguity,High,Done
+05_EDA,Notebook 01_eda,EDA-003,"Print shape, columns, dtypes, date range, and missing-value summary for each dataset",All cleaned datasets,Profiling cells,VAL-002,This directly supports course requirements,High,Done
+05_EDA,Notebook 01_eda,EDA-004,Show head() and tail() for each dataset,All cleaned datasets,Inspection cells,EDA-002,Simple but important,High,Done
+05_EDA,Notebook 01_eda,EDA-005,Document dataset frequency mismatch problem: daily vs monthly vs annual vs event data,All cleaned datasets,Markdown explanation,EDA-003,Very important for methodology credibility,High,Done
+05_EDA,Notebook 01_eda,EDA-006,Plot AAPL close price over time with major event markers,clean_aapl + clean_events,EDA chart 1,INT-001,Candidate for Slide 6,High,Done
+05_EDA,Notebook 01_eda,EDA-007,Plot AAPL volume over time and mark notable spikes,clean_aapl,Volume chart,CLN-AAPL-007,Optional support visual,High,Done
+05_EDA,Notebook 01_eda,EDA-008,Create monthly dual-axis chart: AI search composite vs AAPL close,master_monthly,EDA chart 2,FEAT-010,Candidate for Slide 7,High,Done
+05_EDA,Notebook 01_eda,EDA-009,Create histogram or distribution plot of AAPL daily returns,master_daily,Returns distribution chart,FEAT-001,Useful for understanding volatility,High,Done
+05_EDA,Notebook 01_eda,EDA-010,Create correlation heatmap using monthly features,master_monthly,EDA chart 3,FEAT-009; FEAT-010; FEAT-011; FEAT-008,Candidate for Slide 8,High,Done
+05_EDA,Notebook 01_eda,EDA-011,Create R&D spend vs year-end AAPL chart,master_annual + year_end_close_by_year,EDA chart 4,FEAT-018,Candidate for Slide 9,High,Done
+05_EDA,Notebook 01_eda,EDA-012,Write 5-8 EDA findings as markdown bullets inside the notebook,All EDA outputs,EDA summary notes,EDA-006,These bullets later become Slide 10 content,High,Done
+06_Analysis,Notebook 02_analysis,ANL-001,Compute Pearson correlation between AI search composite and AAPL monthly return at lag 0,master_monthly,Correlation result table,FEAT-005; FEAT-010,Obj 1,High,Done
+06_Analysis,Notebook 02_analysis,ANL-002,"Compute Pearson correlation for AI lags 1, 2, 3, 6, and 12 months",master_monthly,Lag correlation table,FEAT-013,Needed to find best lead time,High,Done
+06_Analysis,Notebook 02_analysis,ANL-003,Create lag correlation plot and identify peak lag,master_monthly,Lag plot + best lag statement,ANL-002,Useful for Slide 10,High,Done
+06_Analysis,Notebook 02_analysis,ANL-004,Compare AI composite correlations against hardware composite correlations,master_monthly,Comparison summary table,FEAT-011; FEAT-014,Tests whether AI signal is special,High,Done
+06_Analysis,Notebook 02_analysis,ANL-005,Run event study for 2024-06-10 WWDC using AAPL vs S&P 500 windows -30/+30/+60/+90 days,master_daily,WWDC excess return table,INT-001,Core premium story,High,Done
+06_Analysis,Notebook 02_analysis,ANL-006,Compute cumulative abnormal return around each Apple AI acquisition,master_daily + acquisitions,Acquisition CAR table,FEAT-017,Use S&P 500 baseline,High,Done
+06_Analysis,Notebook 02_analysis,ANL-007,"Average abnormal returns across all acquisitions and summarize whether effect is positive, negative, or mixed",Acquisition CAR table,Acquisition summary note,ANL-006,Useful support insight,High,Done
+06_Analysis,Notebook 02_analysis,ANL-008,Create annual correlation between R&D spending and year-end AAPL close,master_annual + year_end_close_by_year,R&D correlation output,FEAT-018,Report sample-size caveat,High,Done
+06_Analysis,Notebook 02_analysis,ANL-009,Fit Model A using AI features to predict AAPL monthly return,master_monthly,Model A metrics,FEAT-013; FEAT-005,Track train/test split,High,Done
+06_Analysis,Notebook 02_analysis,ANL-010,Fit Model B using hardware features to predict AAPL monthly return,master_monthly,Model B metrics,FEAT-014; FEAT-005,Comparison baseline,High,Done
+06_Analysis,Notebook 02_analysis,ANL-011,"Record model metrics: R2, MAE, coefficients, train/test period",master_monthly,model_comparison.csv,ANL-009; ANL-010,Needed for Slide 11,High,Done
+06_Analysis,Notebook 02_analysis,ANL-012,Check residuals or at least prediction errors for both models,Model A + B outputs,error review note,ANL-009; ANL-010,Shows honest evaluation,High,Done
+06_Analysis,Notebook 02_analysis,ANL-013,Correlate rolling 30-day volatility with AI search composite and VIX,master_daily + master_monthly,volatility correlation note,FEAT-004; FEAT-008; FEAT-010,Obj 7,High,Done
+06_Analysis,Notebook 02_analysis,ANL-014,Identify divergence months where AI search is high but AAPL return is negative,master_monthly,divergence periods table,FEAT-020,Obj 8,High,Done
+06_Analysis,Notebook 02_analysis,ANL-015,Write concise interpretation for every objective result,All analysis outputs,interpretation markdown blocks,ANL-001,Do not leave numbers unexplained,High,Done
+07_Visuals,Notebook 03_visuals,VIS-001,Create assets/charts/ folder and final naming convention,Project assets,Chart export folder,SETUP-004,Keep files presentation-ready,High,Done
+07_Visuals,Notebook 03_visuals,VIS-002,Rebuild AAPL price + events chart in presentation style,Chart 1,chart_01_aapl_price_events.png,EDA-006,"Clean labels, large fonts",High,Done
+07_Visuals,Notebook 03_visuals,VIS-003,Rebuild dual-axis AI search vs AAPL chart in presentation style,Chart 2,chart_02_dual_axis_search_price.png,EDA-008,Avoid clutter,High,Done
+07_Visuals,Notebook 03_visuals,VIS-004,Rebuild correlation heatmap in presentation style,Chart 3,chart_03_correlation_heatmap.png,EDA-010,Use readable annotations,High,Done
+07_Visuals,Notebook 03_visuals,VIS-005,Rebuild R&D vs stock chart in presentation style,Chart 4,chart_04_rd_spend_stock.png,EDA-011,Use annual scale clearly,High,Done
+07_Visuals,Notebook 03_visuals,VIS-006,Create lag correlation bar or line chart,Lag chart,chart_05_lag_correlation.png,ANL-003,Show best lag clearly,High,Done
+07_Visuals,Notebook 03_visuals,VIS-007,Create WWDC event-study excess return chart,Event study chart,chart_06_event_study_bars.png,ANL-005,Simple bars work well,High,Done
+07_Visuals,Notebook 03_visuals,VIS-008,Create scatter/regression chart for Model A (AI features),Model A visual,chart_07_regression_ai.png,ANL-009,Only if visually useful,High,Done
+07_Visuals,Notebook 03_visuals,VIS-009,Create scatter/regression chart for Model B (hardware features),Model B visual,chart_08_regression_hardware.png,ANL-010,Compare with Model A,High,Done
+07_Visuals,Notebook 03_visuals,VIS-010,Create volatility + AI search + VIX support visual,Volatility chart,chart_09_volatility_vix.png,ANL-013,Support only,High,Done
+07_Visuals,Notebook 03_visuals,VIS-011,Create divergence periods visual with highlighted zones,Divergence chart,chart_10_divergence_zones.png,ANL-014,Support only,High,Done
+07_Visuals,Notebook 03_visuals,VIS-012,Review every exported chart for readability from a distance,All PNG charts,chart_review_checklist.csv,VIS-002,Presentation rule,High,Done
+08_Presentation,Slides,SLD-001,Create slide outline matching course structure,Presentation,13-slide outline,SETUP-002,Follow course guideline structure,High,Done
+08_Presentation,Slides,SLD-002,"Slide 1: add title, team names, IDs, department",Slide 1,Title slide complete,SLD-001,Minimal text,High,Done
+08_Presentation,Slides,SLD-003,"Slide 2: write objective, research question, and why the topic matters",Slide 2,Objective slide complete,SLD-001,Keep it concise,High,Done
+08_Presentation,Slides,SLD-004,"Slide 3: create dataset overview table with source, rows, columns, frequency, and role",Slide 3,Dataset table,SETUP-002; SETUP-005,Explicitly mention Kaggle AAPL as primary dataset,High,Done
+08_Presentation,Slides,SLD-005,"Slide 4: summarize data understanding (numerical, categorical, datetime, event data)",Slide 4,Data understanding slide,SETUP-005; EDA-003,Show mastery of features,High,Done
+08_Presentation,Slides,SLD-006,Slide 5: build data cleaning issues/fixes table,Slide 5,Cleaning slide,VAL-001; CLN-AAPL-001; CLN-EVT-002,Explain what was wrong and how it was fixed,High,Done
+08_Presentation,Slides,SLD-007,Slide 6: insert AAPL price + events chart and 2 insight bullets,Slide 6,EDA slide 1,VIS-002,"One chart, minimal text",High,Done
+08_Presentation,Slides,SLD-008,Slide 7: insert AI search vs AAPL chart and 2 insight bullets,Slide 7,EDA slide 2,VIS-003,State whether movement aligns visually,High,Done
+08_Presentation,Slides,SLD-009,Slide 8: insert correlation heatmap and explain strongest relationships,Slide 8,EDA slide 3,VIS-004,Avoid reading every cell aloud,High,Done
+08_Presentation,Slides,SLD-010,Slide 9: insert R&D chart and caveat on small annual sample,Slide 9,EDA slide 4,VIS-005,Be honest about sample size,High,Done
+08_Presentation,Slides,SLD-011,Slide 10: write 5 key findings with actual numbers from analysis,Slide 10,Key insights slide,ANL-003; ANL-005; ANL-008; ANL-011; ANL-014,This is one of the most important slides,High,Done
+08_Presentation,Slides,SLD-012,"Slide 11: create model comparison table (Model A vs Model B) with R2, MAE, features, and verdict",Slide 11,Model slide,ANL-011,Keep table clean,High,Done
+08_Presentation,Slides,SLD-013,Slide 12: write conclusion answering whether objective was achieved,Slide 12,Conclusion slide,ANL-015,3-5 strong sentences,High,Done
+08_Presentation,Slides,SLD-014,"Slide 13: list references including Kaggle, Yahoo Finance, Google Trends, Apple reports, and any manual sources",Slide 13,References slide,SETUP-002,Do not skip this,High,Done
+08_Presentation,Slides,SLD-015,Add speaker notes under each slide so each member knows what to say,All slides,Speaker notes,SLD-002,Helps rehearsal,High,Done
+08_Presentation,Slides,SLD-016,"Check every slide for font size, overcrowding, and timing risk",All slides,presentation_qc_checklist.csv,SLD-014,Aim for clarity over density,High,Done
+09_Rehearsal,Delivery,RHL-001,Assign slide ownership to each team member,Team,Speaking split,SLD-001,Match strongest speaker to model/results slide,High,Done
+09_Rehearsal,Delivery,RHL-002,Run first timed rehearsal and record total time,Team,rehearsal_log.csv,SLD-015,Target about 13 minutes,High,Done
+09_Rehearsal,Delivery,RHL-003,Cut unnecessary text if presentation exceeds time limit,Slides,leaner slide deck,RHL-002,"Remove clutter, not core findings",High,Done
+09_Rehearsal,Delivery,RHL-004,"Prepare answers for likely lecturer questions about data sources, cleaning, lag choice, and weak correlations",Team,qa_prep_notes.csv,ANL-015,Very useful confidence booster,High,Done
+09_Rehearsal,Delivery,RHL-005,Run final rehearsal and freeze slide deck version,Team,final_presentation_version,RHL-003,No last-minute content chaos,High,Done

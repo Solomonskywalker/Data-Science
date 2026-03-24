@@ -1,0 +1,5 @@
+dataset,check,ok
+trends_apple_ai_intelligence.csv,ai terms,True
+trends_hardware_baseline.csv,hardware terms,True
+trends_siri_ai.csv,siri/chatgpt terms,True
+key_events_timeline.csv,event categories,True

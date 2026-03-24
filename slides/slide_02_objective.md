@@ -1,0 +1,1 @@
+Objective: quantify AI search interest as a leading signal for AAPL returns.

@@ -1,0 +1,11 @@
+dataset,date_col,parse_failures
+aapl_yfinance_2018_2025.csv,date,0
+sp500_2018_2025.csv,date,0
+nasdaq_2018_2025.csv,date,0
+vix_2018_2025.csv,date,0
+trends_apple_ai_intelligence.csv,date,0
+trends_siri_ai.csv,date,0
+trends_hardware_baseline.csv,date,0
+apple_acquisitions_ai.csv,Date,0
+apple_rd_spending.csv,fiscal_year,0
+key_events_timeline.csv,date,0

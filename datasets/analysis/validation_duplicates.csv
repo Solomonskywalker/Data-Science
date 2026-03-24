@@ -1,0 +1,11 @@
+dataset,duplicate_rows,duplicate_dates
+aapl_yfinance_2018_2025.csv,0,0
+sp500_2018_2025.csv,0,0
+nasdaq_2018_2025.csv,0,0
+vix_2018_2025.csv,0,0
+trends_apple_ai_intelligence.csv,0,0
+trends_siri_ai.csv,0,0
+trends_hardware_baseline.csv,0,0
+apple_acquisitions_ai.csv,0,0
+apple_rd_spending.csv,0,0
+key_events_timeline.csv,0,0

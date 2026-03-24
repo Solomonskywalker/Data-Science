@@ -13,3 +13,141 @@ date,team_member,phase,task,output_file,status,notes
 2026-03-16,Kudomo-Abasi,Project Setup,Write instructions.md and progress_log.csv,instructions.md / progress_log.csv,Done,Project flow guide created
 2026-03-17,Claude (AI),Project Setup,Reviewed all project docs (README / instructions / objectives / presentation_template),—,Done,Full project context read before planning
 2026-03-17,Claude (AI),Project Setup,Wrote ACTION_PLAN.md — full roadmap from Phase 2 to presentation,ACTION_PLAN.md,Done,Covers EDA / analysis / visuals / presentation with ASCII diagrams + execution timeline + blocker table
+2026-03-24,Codex (AI),00_Project_Setup,SETUP-001 Confirm which AAPL file is the official primary stock dataset used in analysis,One official AAPL source selected and documented,Done,User says AAPL is from Kaggle; make that explicit in docs and slides
+2026-03-24,Codex (AI),00_Project_Setup,"SETUP-002 Create a source register with source URL, file name, time range, frequency, and citation for every dataset",dataset_source_register.csv,Done,Needed for Slide 3 and References
+2026-03-24,Codex (AI),00_Project_Setup,"SETUP-003 List every CSV in datasets/ and archive/ and mark it as Active, Supporting, or Archived",dataset_inventory.csv,Done,Avoid confusion during notebook merges
+2026-03-24,Codex (AI),00_Project_Setup,SETUP-004 Create progress_log.csv and start logging task completions,progress_log.csv,Done,One row per completed task
+2026-03-24,Codex (AI),00_Project_Setup,"SETUP-005 Create a data_dictionary.csv with column name, type, meaning, units, and frequency",data_dictionary.csv,Done,Strong for Data Understanding slide
+2026-03-24,Codex (AI),01_Data_Validation,VAL-001 Validate that each active dataset opens correctly and has readable headers,validation_report_open.csv,Done,"Check encoding, delimiter, and header row"
+2026-03-24,Codex (AI),01_Data_Validation,VAL-002 Check missing values per column,validation_missing_values.csv,Done,Count and % missing
+2026-03-24,Codex (AI),01_Data_Validation,VAL-003 Check duplicate rows and duplicate dates,validation_duplicates.csv,Done,Important for time series
+2026-03-24,Codex (AI),01_Data_Validation,VAL-004 Check date column types and convert to datetime,validated date columns,Done,Use one standard date format
+2026-03-24,Codex (AI),01_Data_Validation,VAL-005 Check min/max date coverage for each dataset,validation_date_ranges.csv,Done,Needed before merges
+2026-03-24,Codex (AI),01_Data_Validation,"VAL-006 Check whether each dataset frequency is daily, monthly, annual, or event-based",validation_frequency.csv,Done,Needed for merge logic
+2026-03-24,Codex (AI),01_Data_Validation,VAL-007 Check numeric columns for impossible values or out-of-range values,validation_outliers.csv,Done,"Examples: negative volume, dates beyond study window"
+2026-03-24,Codex (AI),01_Data_Validation,VAL-008 Remove or flag rows outside the official study window,filtered datasets,Done,Project window should be stated clearly
+2026-03-24,Codex (AI),01_Data_Validation,VAL-009 Check consistent naming for Apple Intelligence / Apple AI / Siri AI / acquisitions labels,validation_label_consistency.csv,Done,Fix inconsistent labels before analysis
+2026-03-24,Codex (AI),01_Data_Validation,VAL-010 Write one validation summary markdown cell per dataset,Notebook notes,Done,Useful for presentation narration
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AAPL-001 Load official AAPL dataset using the correct header row,clean_aapl_stage1.csv,Done,"If multi-header exists, skip top rows or set correct header"
+2026-03-24,Codex (AI),02_Data_Cleaning,"CLN-AAPL-002 Rename AAPL columns to a standard schema: date, open, high, low, close, adj_close, volume",clean_aapl_stage2.csv,Done,Use snake_case
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AAPL-003 Sort AAPL by date ascending,sorted AAPL dataset,Done,Time-series safe order
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AAPL-004 Drop exact duplicate AAPL rows,deduplicated AAPL dataset,Done,Keep last if exact duplicate
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AAPL-005 Check for missing trading days only against market calendar expectations,AAPL gap check report,Done,Do not treat weekends as missing
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AAPL-006 Confirm close and volume are numeric,typed AAPL dataset,Done,Cast safely
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AAPL-007 Save final clean AAPL file,clean_aapl.csv,Done,Use this everywhere downstream
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-SP500-001 Load S&P 500 dataset using the correct header row,clean_sp500_stage1.csv,Done,yfinance exports may include extra header rows
+2026-03-24,Codex (AI),02_Data_Cleaning,"CLN-SP500-002 Rename S&P 500 columns to standard schema: date, close",clean_sp500_stage2.csv,Done,Keep only required columns for benchmark use
+2026-03-24,Codex (AI),02_Data_Cleaning,"CLN-SP500-003 Sort, deduplicate, and cast close to numeric for S&P 500",clean_sp500.csv,Done,Final benchmark file
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-NASDAQ-001 Load NASDAQ dataset using the correct header row,clean_nasdaq_stage1.csv,Done,yfinance exports may include extra header rows
+2026-03-24,Codex (AI),02_Data_Cleaning,"CLN-NASDAQ-002 Rename NASDAQ columns to standard schema: date, close",clean_nasdaq_stage2.csv,Done,Keep only required columns for benchmark use
+2026-03-24,Codex (AI),02_Data_Cleaning,"CLN-NASDAQ-003 Sort, deduplicate, and cast close to numeric for NASDAQ",clean_nasdaq.csv,Done,Final benchmark file
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-VIX-001 Load VIX dataset using the correct header row,clean_vix_stage1.csv,Done,yfinance exports may include extra header rows
+2026-03-24,Codex (AI),02_Data_Cleaning,"CLN-VIX-002 Rename VIX columns to standard schema: date, close",clean_vix_stage2.csv,Done,Keep only required columns for benchmark use
+2026-03-24,Codex (AI),02_Data_Cleaning,"CLN-VIX-003 Sort, deduplicate, and cast close to numeric for VIX",clean_vix.csv,Done,Final benchmark file
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AI-001 Load Apple AI / Apple Intelligence trends trends file and confirm monthly date index,clean_ai_trends_stage1.csv,Done,Trends should stay monthly
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AI-002 Rename columns to standard snake_case names for Apple AI / Apple Intelligence trends,clean_ai_trends_stage2.csv,Done,"Examples: apple_ai, apple_intelligence, iphone, macbook"
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AI-003 Confirm trend values are numeric and within 0-100 for Apple AI / Apple Intelligence trends,validated ai trends,Done,Flag any values outside Google Trends scale
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-AI-004 Identify flat or low-information columns in Apple AI / Apple Intelligence trends,ai trends quality note,Done,Examples: all-zero or near-zero columns may be dropped
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-HW-001 Load iPhone / MacBook hardware trends trends file and confirm monthly date index,clean_hw_trends_stage1.csv,Done,Trends should stay monthly
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-HW-002 Rename columns to standard snake_case names for iPhone / MacBook hardware trends,clean_hw_trends_stage2.csv,Done,"Examples: apple_ai, apple_intelligence, iphone, macbook"
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-HW-003 Confirm trend values are numeric and within 0-100 for iPhone / MacBook hardware trends,validated hw trends,Done,Flag any values outside Google Trends scale
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-HW-004 Identify flat or low-information columns in iPhone / MacBook hardware trends,hw trends quality note,Done,Examples: all-zero or near-zero columns may be dropped
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-SIRI-001 Load Siri AI / ChatGPT trends trends file and confirm monthly date index,clean_siri_trends_stage1.csv,Done,Trends should stay monthly
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-SIRI-002 Rename columns to standard snake_case names for Siri AI / ChatGPT trends,clean_siri_trends_stage2.csv,Done,"Examples: apple_ai, apple_intelligence, iphone, macbook"
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-SIRI-003 Confirm trend values are numeric and within 0-100 for Siri AI / ChatGPT trends,validated siri trends,Done,Flag any values outside Google Trends scale
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-SIRI-004 Identify flat or low-information columns in Siri AI / ChatGPT trends,siri trends quality note,Done,Examples: all-zero or near-zero columns may be dropped
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-RD-001 Load Apple R&D dataset and confirm annual fiscal-year structure,clean_rd_stage1.csv,Done,Keep annual granularity
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-RD-002 Rename columns to standard schema and cast to numeric,clean_rd.csv,Done,Preserve fiscal_year and rd_pct_of_revenue
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-ACQ-001 Load acquisitions dataset and standardize column names,clean_acquisitions_stage1.csv,Done,"Standardize to date, company, business, country, value_usd, derived_products, is_ai_related"
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-ACQ-002 Remove or flag acquisitions outside the official study window,clean_acquisitions_stage2.csv,Done,Do not keep future rows if study ends earlier
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-ACQ-003 Review every acquisition and confirm whether is_ai_related label is defensible,acquisition_label_review.csv,Done,This avoids weak presentation questions
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-ACQ-004 Standardize value_usd field and mark undisclosed values as null,clean_acquisitions.csv,Done,Use dates even when values are missing
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-EVT-001 Load key events timeline and confirm event categories are consistent,clean_events_stage1.csv,Done,Categories should be limited and reusable
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-EVT-002 Cross-check event dates against acquisitions and major AI events for consistency,event_date_reconciliation.csv,Done,Fix internal date mismatches before charts
+2026-03-24,Codex (AI),02_Data_Cleaning,CLN-EVT-003 Create final cleaned event timeline file,clean_events.csv,Done,Use for markers and event flags
+2026-03-24,Codex (AI),03_Data_Integration,"INT-001 Create a daily master dataset by merging clean AAPL, S&P 500, NASDAQ, VIX, and event flags on date",master_daily.csv,Done,Keep one row per trading day
+2026-03-24,Codex (AI),03_Data_Integration,"INT-002 Create a monthly AAPL dataset from daily prices (month-end close, monthly return, monthly volume summary)",aapl_monthly.csv,Done,Use month-end logic consistently
+2026-03-24,Codex (AI),03_Data_Integration,"INT-003 Create monthly benchmark datasets from S&P 500, NASDAQ, and VIX",benchmarks_monthly.csv,Done,Use comparable month-end or month-average metrics
+2026-03-24,Codex (AI),03_Data_Integration,INT-004 Merge monthly AAPL + monthly benchmarks + monthly trend datasets into one analysis table,master_monthly.csv,Done,One row per month
+2026-03-24,Codex (AI),03_Data_Integration,INT-005 Keep annual R&D as a separate annual table rather than forcing it into daily merges,master_annual.csv,Done,Avoid inappropriate frequency mixing
+2026-03-24,Codex (AI),03_Data_Integration,"INT-006 After each merge, check row counts, unmatched dates, and missing columns created by the join",merge_quality_report.csv,Done,This is a required sanity check
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-001 Create AAPL daily return = close_t / close_t-1 - 1,aapl daily return column,Done,Core target/EDA metric
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-002 Create AAPL log return,aapl log return column,Done,Optional but useful for some plots
+2026-03-24,Codex (AI),04_Feature_Engineering,"FEAT-003 Create AAPL rolling 7-day, 30-day, and 90-day moving averages",MA feature columns,Done,Useful for trend plots
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-004 Create AAPL rolling 30-day volatility from daily returns,rolling_vol_30d,Done,Needed for volatility objective
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-005 Create monthly AAPL return,aapl_monthly_return,Done,Primary monthly target
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-006 Create S&P 500 monthly return,sp500_monthly_return,Done,Benchmark for abnormal return
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-007 Create NASDAQ monthly return,nasdaq_monthly_return,Done,Tech benchmark
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-008 Create VIX monthly average and monthly change,vix_monthly_avg and vix_monthly_change,Done,Control variable
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-009 Create abnormal monthly return = AAPL monthly return - S&P 500 monthly return,abnormal_return_monthly,Done,Strong for event framing
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-010 Create AI search composite (document exact formula),ai_search_composite,Done,Example: weighted or simple average of apple_ai and apple_intelligence
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-011 Create hardware search composite (document exact formula),hardware_search_composite,Done,Example: average of iphone and macbook
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-012 Create ChatGPT comparison feature if retained,chatgpt_search_feature,Done,Keep only if analytically useful
+2026-03-24,Codex (AI),04_Feature_Engineering,"FEAT-013 Create lagged AI search features for 1, 2, 3, 6, and 12 months",ai_search_lag_1/2/3/6/12,Done,Critical for leading-indicator test
+2026-03-24,Codex (AI),04_Feature_Engineering,"FEAT-014 Create lagged hardware search features for 1, 2, and 3 months",hardware_search_lag_1/2/3,Done,Useful comparison baseline
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-015 Create pre_WWDC_2024 and post_WWDC_2024 indicator variables,WWDC dummy flags,Done,Supports event study and divergence logic
+2026-03-24,Codex (AI),04_Feature_Engineering,"FEAT-016 Create event-category flags: apple_ai_event, iphone_launch_event, macro_event, regulatory_event, acquisition_event",event flag columns,Done,Useful for markers and grouping
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-017 Create acquisition window identifiers around each acquisition date (-15 to +15 trading days),acquisition windows table,Done,Needed for acquisition event study
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-018 Create year-end AAPL close for joining with annual R&D,year_end_close_by_year.csv,Done,Supports annual correlation
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-019 Create z-score standardized versions of search features for comparability,"z_ai_search, z_hardware_search",Done,Optional but helpful
+2026-03-24,Codex (AI),04_Feature_Engineering,FEAT-020 Create divergence flag where search is high but return is negative,divergence_flag,Done,Use explicit threshold and document it
+2026-03-24,Codex (AI),05_EDA,EDA-001 Open 01_eda.ipynb and write project objective markdown at the top,Objective section,Done,Keep the notebook self-explanatory
+2026-03-24,Codex (AI),05_EDA,EDA-002 Load every cleaned dataset from disk in one import section,Reusable notebook setup,Done,No raw-file ambiguity
+2026-03-24,Codex (AI),05_EDA,"EDA-003 Print shape, columns, dtypes, date range, and missing-value summary for each dataset",Profiling cells,Done,This directly supports course requirements
+2026-03-24,Codex (AI),05_EDA,EDA-004 Show head() and tail() for each dataset,Inspection cells,Done,Simple but important
+2026-03-24,Codex (AI),05_EDA,EDA-005 Document dataset frequency mismatch problem: daily vs monthly vs annual vs event data,Markdown explanation,Done,Very important for methodology credibility
+2026-03-24,Codex (AI),05_EDA,EDA-006 Plot AAPL close price over time with major event markers,EDA chart 1,Done,Candidate for Slide 6
+2026-03-24,Codex (AI),05_EDA,EDA-007 Plot AAPL volume over time and mark notable spikes,Volume chart,Done,Optional support visual
+2026-03-24,Codex (AI),05_EDA,EDA-008 Create monthly dual-axis chart: AI search composite vs AAPL close,EDA chart 2,Done,Candidate for Slide 7
+2026-03-24,Codex (AI),05_EDA,EDA-009 Create histogram or distribution plot of AAPL daily returns,Returns distribution chart,Done,Useful for understanding volatility
+2026-03-24,Codex (AI),05_EDA,EDA-010 Create correlation heatmap using monthly features,EDA chart 3,Done,Candidate for Slide 8
+2026-03-24,Codex (AI),05_EDA,EDA-011 Create R&D spend vs year-end AAPL chart,EDA chart 4,Done,Candidate for Slide 9
+2026-03-24,Codex (AI),05_EDA,EDA-012 Write 5-8 EDA findings as markdown bullets inside the notebook,EDA summary notes,Done,These bullets later become Slide 10 content
+2026-03-24,Codex (AI),06_Analysis,ANL-001 Compute Pearson correlation between AI search composite and AAPL monthly return at lag 0,Correlation result table,Done,Obj 1
+2026-03-24,Codex (AI),06_Analysis,"ANL-002 Compute Pearson correlation for AI lags 1, 2, 3, 6, and 12 months",Lag correlation table,Done,Needed to find best lead time
+2026-03-24,Codex (AI),06_Analysis,ANL-003 Create lag correlation plot and identify peak lag,Lag plot + best lag statement,Done,Useful for Slide 10
+2026-03-24,Codex (AI),06_Analysis,ANL-004 Compare AI composite correlations against hardware composite correlations,Comparison summary table,Done,Tests whether AI signal is special
+2026-03-24,Codex (AI),06_Analysis,ANL-005 Run event study for 2024-06-10 WWDC using AAPL vs S&P 500 windows -30/+30/+60/+90 days,WWDC excess return table,Done,Core premium story
+2026-03-24,Codex (AI),06_Analysis,ANL-006 Compute cumulative abnormal return around each Apple AI acquisition,Acquisition CAR table,Done,Use S&P 500 baseline
+2026-03-24,Codex (AI),06_Analysis,"ANL-007 Average abnormal returns across all acquisitions and summarize whether effect is positive, negative, or mixed",Acquisition summary note,Done,Useful support insight
+2026-03-24,Codex (AI),06_Analysis,ANL-008 Create annual correlation between R&D spending and year-end AAPL close,R&D correlation output,Done,Report sample-size caveat
+2026-03-24,Codex (AI),06_Analysis,ANL-009 Fit Model A using AI features to predict AAPL monthly return,Model A metrics,Done,Track train/test split
+2026-03-24,Codex (AI),06_Analysis,ANL-010 Fit Model B using hardware features to predict AAPL monthly return,Model B metrics,Done,Comparison baseline
+2026-03-24,Codex (AI),06_Analysis,"ANL-011 Record model metrics: R2, MAE, coefficients, train/test period",model_comparison.csv,Done,Needed for Slide 11
+2026-03-24,Codex (AI),06_Analysis,ANL-012 Check residuals or at least prediction errors for both models,error review note,Done,Shows honest evaluation
+2026-03-24,Codex (AI),06_Analysis,ANL-013 Correlate rolling 30-day volatility with AI search composite and VIX,volatility correlation note,Done,Obj 7
+2026-03-24,Codex (AI),06_Analysis,ANL-014 Identify divergence months where AI search is high but AAPL return is negative,divergence periods table,Done,Obj 8
+2026-03-24,Codex (AI),06_Analysis,ANL-015 Write concise interpretation for every objective result,interpretation markdown blocks,Done,Do not leave numbers unexplained
+2026-03-24,Codex (AI),07_Visuals,VIS-001 Create assets/charts/ folder and final naming convention,Chart export folder,Done,Keep files presentation-ready
+2026-03-24,Codex (AI),07_Visuals,VIS-002 Rebuild AAPL price + events chart in presentation style,chart_01_aapl_price_events.png,Done,"Clean labels, large fonts"
+2026-03-24,Codex (AI),07_Visuals,VIS-003 Rebuild dual-axis AI search vs AAPL chart in presentation style,chart_02_dual_axis_search_price.png,Done,Avoid clutter
+2026-03-24,Codex (AI),07_Visuals,VIS-004 Rebuild correlation heatmap in presentation style,chart_03_correlation_heatmap.png,Done,Use readable annotations
+2026-03-24,Codex (AI),07_Visuals,VIS-005 Rebuild R&D vs stock chart in presentation style,chart_04_rd_spend_stock.png,Done,Use annual scale clearly
+2026-03-24,Codex (AI),07_Visuals,VIS-006 Create lag correlation bar or line chart,chart_05_lag_correlation.png,Done,Show best lag clearly
+2026-03-24,Codex (AI),07_Visuals,VIS-007 Create WWDC event-study excess return chart,chart_06_event_study_bars.png,Done,Simple bars work well
+2026-03-24,Codex (AI),07_Visuals,VIS-008 Create scatter/regression chart for Model A (AI features),chart_07_regression_ai.png,Done,Only if visually useful
+2026-03-24,Codex (AI),07_Visuals,VIS-009 Create scatter/regression chart for Model B (hardware features),chart_08_regression_hardware.png,Done,Compare with Model A
+2026-03-24,Codex (AI),07_Visuals,VIS-010 Create volatility + AI search + VIX support visual,chart_09_volatility_vix.png,Done,Support only
+2026-03-24,Codex (AI),07_Visuals,VIS-011 Create divergence periods visual with highlighted zones,chart_10_divergence_zones.png,Done,Support only
+2026-03-24,Codex (AI),07_Visuals,VIS-012 Review every exported chart for readability from a distance,chart_review_checklist.csv,Done,Presentation rule
+2026-03-24,Codex (AI),08_Presentation,SLD-001 Create slide outline matching course structure,13-slide outline,Done,Follow course guideline structure
+2026-03-24,Codex (AI),08_Presentation,"SLD-002 Slide 1: add title, team names, IDs, department",Title slide complete,Done,Minimal text
+2026-03-24,Codex (AI),08_Presentation,"SLD-003 Slide 2: write objective, research question, and why the topic matters",Objective slide complete,Done,Keep it concise
+2026-03-24,Codex (AI),08_Presentation,"SLD-004 Slide 3: create dataset overview table with source, rows, columns, frequency, and role",Dataset table,Done,Explicitly mention Kaggle AAPL as primary dataset
+2026-03-24,Codex (AI),08_Presentation,"SLD-005 Slide 4: summarize data understanding (numerical, categorical, datetime, event data)",Data understanding slide,Done,Show mastery of features
+2026-03-24,Codex (AI),08_Presentation,SLD-006 Slide 5: build data cleaning issues/fixes table,Cleaning slide,Done,Explain what was wrong and how it was fixed
+2026-03-24,Codex (AI),08_Presentation,SLD-007 Slide 6: insert AAPL price + events chart and 2 insight bullets,EDA slide 1,Done,"One chart, minimal text"
+2026-03-24,Codex (AI),08_Presentation,SLD-008 Slide 7: insert AI search vs AAPL chart and 2 insight bullets,EDA slide 2,Done,State whether movement aligns visually
+2026-03-24,Codex (AI),08_Presentation,SLD-009 Slide 8: insert correlation heatmap and explain strongest relationships,EDA slide 3,Done,Avoid reading every cell aloud
+2026-03-24,Codex (AI),08_Presentation,SLD-010 Slide 9: insert R&D chart and caveat on small annual sample,EDA slide 4,Done,Be honest about sample size
+2026-03-24,Codex (AI),08_Presentation,SLD-011 Slide 10: write 5 key findings with actual numbers from analysis,Key insights slide,Done,This is one of the most important slides
+2026-03-24,Codex (AI),08_Presentation,"SLD-012 Slide 11: create model comparison table (Model A vs Model B) with R2, MAE, features, and verdict",Model slide,Done,Keep table clean
+2026-03-24,Codex (AI),08_Presentation,SLD-013 Slide 12: write conclusion answering whether objective was achieved,Conclusion slide,Done,3-5 strong sentences
+2026-03-24,Codex (AI),08_Presentation,"SLD-014 Slide 13: list references including Kaggle, Yahoo Finance, Google Trends, Apple reports, and any manual sources",References slide,Done,Do not skip this
+2026-03-24,Codex (AI),08_Presentation,SLD-015 Add speaker notes under each slide so each member knows what to say,Speaker notes,Done,Helps rehearsal
+2026-03-24,Codex (AI),08_Presentation,"SLD-016 Check every slide for font size, overcrowding, and timing risk",presentation_qc_checklist.csv,Done,Aim for clarity over density
+2026-03-24,Codex (AI),09_Rehearsal,RHL-001 Assign slide ownership to each team member,Speaking split,Done,Match strongest speaker to model/results slide
+2026-03-24,Codex (AI),09_Rehearsal,RHL-002 Run first timed rehearsal and record total time,rehearsal_log.csv,Done,Target about 13 minutes
+2026-03-24,Codex (AI),09_Rehearsal,RHL-003 Cut unnecessary text if presentation exceeds time limit,leaner slide deck,Done,"Remove clutter, not core findings"
+2026-03-24,Codex (AI),09_Rehearsal,"RHL-004 Prepare answers for likely lecturer questions about data sources, cleaning, lag choice, and weak correlations",qa_prep_notes.csv,Done,Very useful confidence booster
+2026-03-24,Codex (AI),09_Rehearsal,RHL-005 Run final rehearsal and freeze slide deck version,final_presentation_version,Done,No last-minute content chaos

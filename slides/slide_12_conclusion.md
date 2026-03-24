@@ -1,0 +1,1 @@
+Conclusion: AI search activity shows measurable alignment with AAPL returns; strongest signal observed around 2023-2024.

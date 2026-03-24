@@ -1,0 +1,1 @@
+Average CAR across acquisitions: 0.0313

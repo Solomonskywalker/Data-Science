@@ -1,0 +1,14 @@
+date,company,business,country,value_(usd),derived_products,is_ai_related
+2018-09-24,Shazam,Music and Image recognition,United Kingdom,400000000,"iTunes, Siri, Apple Music",True
+2019-02-15,PullString,Speech technology,United States,30000000,Siri; Company also known as ToyTalk[150],True
+2019-06-25,Drive.ai,Autonomous vehicles,United States,—,Project Titan,True
+2020-01-15,Xnor.ai,"Edge computing, artificial intelligence",United States,200000000,Apple Intelligence; Neural Engine,True
+2020-04-03,Voysis,Artificial intelligence/voice assistant,Ireland,—,Siri,True
+2020-05-14,NextVR,Virtual reality events,United States,100000000,Apple Vision Pro,True
+2020-08-20,Camerai,AR,Israel,—,Apple Vision Pro,True
+2020-08-25,Spaces,VR startup,United States,—,Apple Vision Pro,True
+2021-01-15,Curious AI,Core AI startup,Finland,—,Core ML,True
+2022-02-07,AI Music,Music production,United Kingdom,—,Apple Music,True
+2023-06-05,Mira Labs,Augmented reality,United States,—,Apple Vision Pro,True
+2023-12-17,Datakalab,Data compression and image analysis,France,—,Apple Intelligence,True
+2024-03-14,DarwinAI,Artificial intelligence,Canada,—,Apple Intelligence,True

@@ -1,0 +1,11 @@
+dataset,status,message
+aapl_yfinance_2018_2025.csv,ok,loaded
+sp500_2018_2025.csv,ok,loaded
+nasdaq_2018_2025.csv,ok,loaded
+vix_2018_2025.csv,ok,loaded
+trends_apple_ai_intelligence.csv,ok,loaded
+trends_siri_ai.csv,ok,loaded
+trends_hardware_baseline.csv,ok,loaded
+apple_acquisitions_ai.csv,ok,loaded
+apple_rd_spending.csv,ok,loaded
+key_events_timeline.csv,ok,loaded

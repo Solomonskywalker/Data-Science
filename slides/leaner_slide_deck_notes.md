@@ -1,0 +1,1 @@
+Notes on trimming slide content if needed.

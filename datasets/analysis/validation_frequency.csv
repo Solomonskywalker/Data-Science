@@ -1,0 +1,11 @@
+dataset,frequency
+aapl_yfinance_2018_2025.csv,daily
+sp500_2018_2025.csv,daily
+nasdaq_2018_2025.csv,daily
+vix_2018_2025.csv,daily
+trends_apple_ai_intelligence.csv,monthly
+trends_siri_ai.csv,monthly
+trends_hardware_baseline.csv,monthly
+apple_acquisitions_ai.csv,event
+apple_rd_spending.csv,daily
+key_events_timeline.csv,event

@@ -1,0 +1,38 @@
+dataset,column,missing_count,missing_pct
+aapl_yfinance_2018_2025.csv,date,0,0.0
+aapl_yfinance_2018_2025.csv,close,0,0.0
+aapl_yfinance_2018_2025.csv,high,0,0.0
+aapl_yfinance_2018_2025.csv,low,0,0.0
+aapl_yfinance_2018_2025.csv,open,0,0.0
+aapl_yfinance_2018_2025.csv,volume,0,0.0
+sp500_2018_2025.csv,date,0,0.0
+sp500_2018_2025.csv,close,0,0.0
+nasdaq_2018_2025.csv,date,0,0.0
+nasdaq_2018_2025.csv,close,0,0.0
+vix_2018_2025.csv,date,0,0.0
+vix_2018_2025.csv,close,0,0.0
+trends_apple_ai_intelligence.csv,date,0,0.0
+trends_apple_ai_intelligence.csv,Apple Intelligence,0,0.0
+trends_apple_ai_intelligence.csv,Apple AI,0,0.0
+trends_siri_ai.csv,date,0,0.0
+trends_siri_ai.csv,Siri AI,0,0.0
+trends_siri_ai.csv,ChatGPT,0,0.0
+trends_hardware_baseline.csv,date,0,0.0
+trends_hardware_baseline.csv,iPhone,0,0.0
+trends_hardware_baseline.csv,MacBook,0,0.0
+apple_acquisitions_ai.csv,Date,0,0.0
+apple_acquisitions_ai.csv,Company,0,0.0
+apple_acquisitions_ai.csv,Business,0,0.0
+apple_acquisitions_ai.csv,Country,0,0.0
+apple_acquisitions_ai.csv,Value (USD),0,0.0
+apple_acquisitions_ai.csv,Derived products,0,0.0
+apple_acquisitions_ai.csv,is_ai_related,0,0.0
+apple_rd_spending.csv,fiscal_year,0,0.0
+apple_rd_spending.csv,rd_spending_billions,0,0.0
+apple_rd_spending.csv,revenue_billions,0,0.0
+apple_rd_spending.csv,report_date,0,0.0
+apple_rd_spending.csv,rd_pct_of_revenue,0,0.0
+key_events_timeline.csv,date,0,0.0
+key_events_timeline.csv,event,0,0.0
+key_events_timeline.csv,category,0,0.0
+key_events_timeline.csv,description,0,0.0

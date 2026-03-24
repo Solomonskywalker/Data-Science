@@ -1,0 +1,38 @@
+file,column,dtype,meaning,units,frequency
+aapl_yfinance_2018_2025.csv,Price,object,,,daily
+aapl_yfinance_2018_2025.csv,Close,object,,,daily
+aapl_yfinance_2018_2025.csv,High,object,,,daily
+aapl_yfinance_2018_2025.csv,Low,object,,,daily
+aapl_yfinance_2018_2025.csv,Open,object,,,daily
+aapl_yfinance_2018_2025.csv,Volume,object,,,daily
+sp500_2018_2025.csv,Price,object,,,daily
+sp500_2018_2025.csv,SP500_Close,object,,,daily
+nasdaq_2018_2025.csv,Price,object,,,daily
+nasdaq_2018_2025.csv,NASDAQ_Close,object,,,daily
+vix_2018_2025.csv,Price,object,,,daily
+vix_2018_2025.csv,VIX_Close,object,,,daily
+trends_apple_ai_intelligence.csv,date,object,Date of observation,,monthly
+trends_apple_ai_intelligence.csv,Apple Intelligence,int64,,,monthly
+trends_apple_ai_intelligence.csv,Apple AI,int64,,,monthly
+trends_siri_ai.csv,date,object,Date of observation,,monthly
+trends_siri_ai.csv,Siri AI,int64,,,monthly
+trends_siri_ai.csv,ChatGPT,int64,,,monthly
+trends_hardware_baseline.csv,date,object,Date of observation,,monthly
+trends_hardware_baseline.csv,iPhone,int64,,,monthly
+trends_hardware_baseline.csv,MacBook,int64,,,monthly
+apple_acquisitions_ai.csv,Date,object,,,event
+apple_acquisitions_ai.csv,Company,object,,,event
+apple_acquisitions_ai.csv,Business,object,,,event
+apple_acquisitions_ai.csv,Country,object,,,event
+apple_acquisitions_ai.csv,Value (USD),object,,,event
+apple_acquisitions_ai.csv,Derived products,object,,,event
+apple_acquisitions_ai.csv,is_ai_related,bool,,,event
+apple_rd_spending.csv,fiscal_year,int64,,,annual
+apple_rd_spending.csv,rd_spending_billions,float64,,,annual
+apple_rd_spending.csv,revenue_billions,float64,,,annual
+apple_rd_spending.csv,report_date,object,,,annual
+apple_rd_spending.csv,rd_pct_of_revenue,float64,,,annual
+key_events_timeline.csv,date,object,Date of observation,,event
+key_events_timeline.csv,event,object,,,event
+key_events_timeline.csv,category,object,,,event
+key_events_timeline.csv,description,object,,,event
