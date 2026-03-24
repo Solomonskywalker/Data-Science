@@ -1,0 +1,33 @@
+
+GOOGLE TRENDS DATA
+
+Step 1: Organize and Load CSV Files
+All Google Trends CSV files are collected in search_terms folder. Each file corresponds to a single search term.
+The first step is to systematically load each file, identify the date column, and ensure the dates are properly
+formatted.  The values representing search interest are labeled according to the keyword they
+represent (usually derived from the filename).
+Outcome: All individual search term data is now loaded and structured with dates as the index.
+
+
+Step 2: Combine All Keywords
+Once each search term is cleaned, all the individual datasets are combined into a single dataset names
+the apple_ai_trends_analysis.xlsx. This creates a table where each column represents a search term and each
+row corresponds to a specific date.
+Outcome: A unified dataset containing all Google Trends search terms, aligned by date, ready for further processing.
+
+
+Step 3: Identify and Filter Noisy Keywords
+Not all search terms provide reliable information. To identify “noisy” terms, several metrics are calculated for
+each search term:
+Mean value – the average interest over time
+Standard deviation – variability of the search interest
+Coefficient of variation – relative noise level
+Zero ratio – fraction of dates with zero interest
+Search terms that show extreme variability or too many zeros are considered unreliable and are filtered out.
+Outcome: A cleaned dataset containing only consistent and meaningful search terms.
+
+
+Step 4: Smooth the Data
+Even after filtering, Google Trends data can fluctuate week-to-week due to random spikes.
+To reduce this short-term noise, a rolling average (for example, over four weeks) is applied to each search term.
+Outcome: Smoothed search term series that better represent underlying trends in search interest.
