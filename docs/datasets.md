@@ -6,17 +6,17 @@ All files live in `datasets/`. Research window: **2018–2025** (focus: 2020–2
 
 ## Active Datasets
 
-### 1. AAPL Daily Stock Price
+### 1. AAPL Daily Stock Price (Primary — Kaggle)
 | Field | Value |
 |-------|-------|
-| File | `aapl_yfinance_2018_2025.csv` |
-| Source | Yahoo Finance via `yfinance` library |
-| Rows | ~2,010 (trading days) |
+| File | `aapl_kaggle_2015_2025.csv` |
+| Source | Kaggle (10‑year daily AAPL prices, 2015–2025) |
+| Rows | ~1,830 (2018–2025 subset) |
 | Columns | Date, Close, High, Low, Open, Volume |
 | Period | Jan 2018 – Dec 2025 |
 | Role | **Primary outcome variable** — what we are trying to explain |
 
-> Note: File has a 3-row multi-level header from yfinance. Skip rows 0–2 when loading.
+> Note: Converted from Kaggle Excel to CSV and standardized column names.
 
 ---
 
@@ -122,12 +122,12 @@ All files live in `datasets/`. Research window: **2018–2025** (focus: 2020–2
 
 ## Archive (Not Used in Analysis)
 
-Located in `datasets/archive/`. These were the original Kaggle CSVs considered early in the project. Replaced by `yfinance` data for consistency.
+Located in `datasets/archive/`. These were the original Kaggle CSVs considered early in the project. The 2015–2025 Kaggle file is now promoted to the primary AAPL source.
 
 | Folder | Original Source |
 |--------|----------------|
 | `apple-1980-2021/` | Kaggle: meetnagadia/apple-stock-price-from-19802021 |
-| `apple-2015-2025/` | Kaggle: yousufshah/10-year-daily-stock-data-of-apple-2015-to-2025 |
+| `apple-2015-2025/` | Kaggle: yousufshah/10-year-daily-stock-data-of-apple-2015-to-2025 (promoted to primary) |
 | `apple-aapl-historical/` | Kaggle: tarunpaparaju/apple-aapl-historical-stock-data |
 
 ---

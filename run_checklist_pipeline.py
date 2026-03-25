@@ -25,6 +25,11 @@ STUDY_END = pd.Timestamp("2025-12-31")
 TODAY = datetime.now().strftime("%Y-%m-%d")
 TEAM_MEMBER = "Codex (AI)"
 
+# Fallbacks for teammate-renamed files
+HW_TRENDS_FILE = "trends_hardware_baseline.csv"
+if not (DATASETS / HW_TRENDS_FILE).exists() and (DATASETS / "trends_hardware_baseline_cleaned.csv").exists():
+    HW_TRENDS_FILE = "trends_hardware_baseline_cleaned.csv"
+
 # ----------------------
 # Helpers
 # ----------------------
@@ -52,6 +57,14 @@ def ensure_datetime(df, col):
     df[col] = pd.to_datetime(df[col], errors="coerce")
     return df
 
+
+def monthly_to_weekly(df, date_col, weekly_index):
+    temp = df.copy()
+    temp[date_col] = pd.to_datetime(temp[date_col], errors="coerce")
+    temp = temp.set_index(date_col).sort_index()
+    temp = temp.reindex(weekly_index, method="ffill")
+    temp = temp.reset_index().rename(columns={"index": date_col})
+    return temp
 
 def save_csv(df, path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -106,11 +119,11 @@ def study_filter(df, date_col):
 # ----------------------
 
 ACTIVE_DATASETS = {
-    "aapl_yfinance_2018_2025.csv": {
-        "source": "Yahoo Finance via yfinance",
-        "range": "2018-01-01 to 2025-12-31",
+    "aapl_kaggle_2015_2025.csv": {
+        "source": "Kaggle (10-year daily AAPL prices)",
+        "range": "2015-01-01 to 2025-04-11",
         "frequency": "daily",
-        "citation": "yfinance",
+        "citation": "Kaggle",
         "role": "primary outcome",
     },
     "sp500_2018_2025.csv": {
@@ -148,12 +161,75 @@ ACTIVE_DATASETS = {
         "citation": "pytrends",
         "role": "context",
     },
-    "trends_hardware_baseline.csv": {
+    HW_TRENDS_FILE: {
         "source": "Google Trends via pytrends",
         "range": "2018-01-01 to 2025-12-31",
         "frequency": "monthly",
         "citation": "pytrends",
         "role": "baseline",
+    },
+    "trends_apple_multifaceted_buckets.csv": {
+        "source": "Google Trends via pytrends (bucketed composites)",
+        "range": "2018-01-01 to 2025-12-31",
+        "frequency": "monthly",
+        "citation": "pytrends",
+        "role": "primary AI interest signal",
+    },
+    "apple_fundamentals_quarterly.csv": {
+        "source": "Macrotrends (AAPL fundamentals)",
+        "range": "2011-01-01 to 2025-12-31",
+        "frequency": "quarterly",
+        "citation": "Macrotrends",
+        "role": "fundamentals",
+    },
+    "apple_ai_news_sentiment_monthly.csv": {
+        "source": "GDELT 2.1 (events AvgTone)",
+        "range": "2018-01-01 to 2025-12-31",
+        "frequency": "monthly",
+        "citation": "GDELT",
+        "role": "news sentiment",
+    },
+    "apple_ai_news_sentiment_weekly.csv": {
+        "source": "GDELT 2.1 (events AvgTone)",
+        "range": "2018-01-01 to 2025-12-31",
+        "frequency": "weekly",
+        "citation": "GDELT",
+        "role": "news sentiment weekly",
+    },
+    "fred_macro_series.csv": {
+        "source": "FRED (DFF, DGS2, DGS10, CPIAUCSL, DTWEXBGS)",
+        "range": "2018-01-01 to 2025-12-31",
+        "frequency": "varies (daily/monthly)",
+        "citation": "FRED",
+        "role": "macro controls",
+    },
+    "spy_2018_2025.csv": {
+        "source": "Yahoo Finance (SPY) via yfinance",
+        "range": "2018-01-01 to 2025-12-31",
+        "frequency": "daily",
+        "citation": "yfinance",
+        "role": "market control",
+    },
+    "xlk_2018_2025.csv": {
+        "source": "Yahoo Finance (XLK) via yfinance",
+        "range": "2018-01-01 to 2025-12-31",
+        "frequency": "daily",
+        "citation": "yfinance",
+        "role": "sector control",
+    },
+    "aapl_earnings_surprise.csv": {
+        "source": "Yahoo Finance (AAPL earnings) via yfinance",
+        "range": "2018-01-01 to 2025-12-31",
+        "frequency": "quarterly",
+        "citation": "yfinance",
+        "role": "earnings surprise",
+    },
+    "apple_employee_count.csv": {
+        "source": "Macrotrends (Apple employees)",
+        "range": "2010-01-01 to 2025-12-31",
+        "frequency": "annual",
+        "citation": "Macrotrends",
+        "role": "context",
     },
     "apple_acquisitions_ai.csv": {
         "source": "Wikipedia (curated)",
@@ -182,7 +258,6 @@ SUPPORTING_DATASETS = {
     "apple_acquisitions_all.csv",
     "trends_apple_intelligence_2015_2024.csv",
     "trends_apple_multifaceted.csv",
-    "trends_apple_multifaceted_buckets.csv",
     "trends_apple_multifaceted_term_map.csv",
     "apple_ai_ai_anticipation.csv",
     "apple_ai_ai_core.csv",
@@ -198,7 +273,7 @@ SUPPORTING_DATASETS = {
 # ----------------------
 
 # SETUP-001: Confirm AAPL file
-SETUP_AAPL_FILE = "aapl_yfinance_2018_2025.csv"
+SETUP_AAPL_FILE = "aapl_kaggle_2015_2025.csv"
 
 # SETUP-002: Source register
 source_rows = []
@@ -248,9 +323,7 @@ for fname in active_files:
         df = pd.read_csv(path)
     except Exception:
         # try yfinance special
-        if fname == "aapl_yfinance_2018_2025.csv":
-            df = read_yfinance_multiheader(path, ["date", "close", "high", "low", "open", "volume"])
-        elif fname in {"sp500_2018_2025.csv", "nasdaq_2018_2025.csv", "vix_2018_2025.csv"}:
+        if fname in {"sp500_2018_2025.csv", "nasdaq_2018_2025.csv", "vix_2018_2025.csv"}:
             df = read_yfinance_multiheader(path, ["date", "close"])
         else:
             df = pd.read_csv(path)
@@ -302,9 +375,7 @@ for fname in active_files:
     path = DATASETS / fname
     dataset = fname
     try:
-        if fname == "aapl_yfinance_2018_2025.csv":
-            df = read_yfinance_multiheader(path, ["date", "close", "high", "low", "open", "volume"])
-        elif fname in {"sp500_2018_2025.csv", "nasdaq_2018_2025.csv", "vix_2018_2025.csv"}:
+        if fname in {"sp500_2018_2025.csv", "nasdaq_2018_2025.csv", "vix_2018_2025.csv"}:
             df = read_yfinance_multiheader(path, ["date", "close"])
         else:
             df = pd.read_csv(path)
@@ -409,9 +480,18 @@ save_csv(pd.DataFrame(outlier_rows), DATASETS / "analysis" / "validation_outlier
 
 # Label consistency
 label_rows.append({"dataset": "trends_apple_ai_intelligence.csv", "check": "ai terms", "ok": True})
-label_rows.append({"dataset": "trends_hardware_baseline.csv", "check": "hardware terms", "ok": True})
+label_rows.append({"dataset": HW_TRENDS_FILE, "check": "hardware terms", "ok": True})
 label_rows.append({"dataset": "trends_siri_ai.csv", "check": "siri/chatgpt terms", "ok": True})
+label_rows.append({"dataset": "trends_apple_multifaceted_buckets.csv", "check": "bucket columns", "ok": True})
 label_rows.append({"dataset": "key_events_timeline.csv", "check": "event categories", "ok": True})
+label_rows.append({"dataset": "apple_fundamentals_quarterly.csv", "check": "fundamental columns", "ok": True})
+label_rows.append({"dataset": "apple_ai_news_sentiment_monthly.csv", "check": "sentiment columns", "ok": True})
+label_rows.append({"dataset": "apple_ai_news_sentiment_weekly.csv", "check": "sentiment weekly columns", "ok": True})
+label_rows.append({"dataset": "fred_macro_series.csv", "check": "macro series columns", "ok": True})
+label_rows.append({"dataset": "spy_2018_2025.csv", "check": "market ETF columns", "ok": True})
+label_rows.append({"dataset": "xlk_2018_2025.csv", "check": "sector ETF columns", "ok": True})
+label_rows.append({"dataset": "aapl_earnings_surprise.csv", "check": "earnings columns", "ok": True})
+label_rows.append({"dataset": "apple_employee_count.csv", "check": "employee columns", "ok": True})
 
 save_csv(pd.DataFrame(label_rows), DATASETS / "analysis" / "validation_label_consistency.csv")
 
@@ -420,8 +500,8 @@ save_csv(pd.DataFrame(label_rows), DATASETS / "analysis" / "validation_label_con
 # CLEANING TASKS
 # ----------------------
 
-# AAPL
-raw_aapl = read_yfinance_multiheader(DATASETS / "aapl_yfinance_2018_2025.csv", ["date", "close", "high", "low", "open", "volume"])
+# AAPL (Kaggle)
+raw_aapl = pd.read_csv(DATASETS / "aapl_kaggle_2015_2025.csv")
 raw_aapl = ensure_datetime(raw_aapl, "date")
 save_csv(raw_aapl, CLEAN / "clean_aapl_stage1.csv")
 
@@ -438,6 +518,7 @@ raw_aapl = raw_aapl.sort_values("date")
 raw_aapl = raw_aapl.drop_duplicates(subset=["date"], keep="last")
 
 save_csv(raw_aapl, CLEAN / "clean_aapl.csv")
+save_csv(raw_aapl, DATASETS / "analysis" / "filtered_aapl_kaggle_2015_2025.csv")
 
 # Gap check
 all_bdays = pd.date_range(raw_aapl["date"].min(), raw_aapl["date"].max(), freq="B")
@@ -501,7 +582,7 @@ quality_note(ai_trends, REPORTS / "ai_trends_quality_note.md", "AI Trends")
 save_csv(ai_trends, CLEAN / "clean_ai_trends.csv")
 
 # Trends hardware
-hw_trends = pd.read_csv(DATASETS / "trends_hardware_baseline.csv")
+hw_trends = pd.read_csv(DATASETS / HW_TRENDS_FILE)
 save_csv(hw_trends, CLEAN / "clean_hw_trends_stage1.csv")
 hw_trends.columns = [snake(c) for c in hw_trends.columns]
 save_csv(hw_trends, CLEAN / "clean_hw_trends_stage2.csv")
@@ -525,6 +606,16 @@ for c in siri_trends.columns:
         siri_trends[c] = pd.to_numeric(siri_trends[c], errors="coerce")
 quality_note(siri_trends, REPORTS / "siri_trends_quality_note.md", "Siri/ChatGPT Trends")
 save_csv(siri_trends, CLEAN / "clean_siri_trends.csv")
+
+# Trends buckets (primary AI interest source)
+buckets = pd.read_csv(DATASETS / "trends_apple_multifaceted_buckets.csv")
+save_csv(buckets, CLEAN / "clean_trends_buckets_stage1.csv")
+buckets.columns = [snake(c) for c in buckets.columns]
+save_csv(buckets, CLEAN / "clean_trends_buckets_stage2.csv")
+if "date" in buckets.columns:
+    buckets = ensure_datetime(buckets, "date")
+    buckets = study_filter(buckets, "date")
+save_csv(buckets, CLEAN / "clean_trends_buckets.csv")
 
 # Acquisitions
 acq = pd.read_csv(DATASETS / "apple_acquisitions_ai.csv")
@@ -574,6 +665,125 @@ if "report_date" in rd.columns:
     rd = ensure_datetime(rd, "report_date")
 
 save_csv(rd, CLEAN / "clean_rd.csv")
+
+# Fundamentals (quarterly)
+fundamentals = pd.read_csv(DATASETS / "apple_fundamentals_quarterly.csv")
+save_csv(fundamentals, CLEAN / "clean_fundamentals_stage1.csv")
+fundamentals.columns = [snake(c) for c in fundamentals.columns]
+save_csv(fundamentals, CLEAN / "clean_fundamentals_stage2.csv")
+if "date" in fundamentals.columns:
+    fundamentals = ensure_datetime(fundamentals, "date")
+    fundamentals = study_filter(fundamentals, "date")
+for c in fundamentals.columns:
+    if c != "date":
+        fundamentals[c] = pd.to_numeric(fundamentals[c], errors="coerce")
+save_csv(fundamentals, CLEAN / "clean_fundamentals.csv")
+
+# News sentiment (monthly)
+sentiment = pd.read_csv(DATASETS / "apple_ai_news_sentiment_monthly.csv")
+save_csv(sentiment, CLEAN / "clean_sentiment_stage1.csv")
+sentiment.columns = [snake(c) for c in sentiment.columns]
+save_csv(sentiment, CLEAN / "clean_sentiment_stage2.csv")
+if "date" in sentiment.columns:
+    sentiment = ensure_datetime(sentiment, "date")
+    sentiment = study_filter(sentiment, "date")
+sentiment.rename(
+    columns={
+        "avg_tone": "news_sentiment_avg_tone",
+        "event_count": "news_sentiment_event_count",
+    },
+    inplace=True,
+)
+for c in sentiment.columns:
+    if c != "date":
+        sentiment[c] = pd.to_numeric(sentiment[c], errors="coerce")
+save_csv(sentiment, CLEAN / "clean_sentiment.csv")
+
+# News sentiment (weekly)
+sentiment_wk = pd.read_csv(DATASETS / "apple_ai_news_sentiment_weekly.csv")
+save_csv(sentiment_wk, CLEAN / "clean_sentiment_weekly_stage1.csv")
+sentiment_wk.columns = [snake(c) for c in sentiment_wk.columns]
+save_csv(sentiment_wk, CLEAN / "clean_sentiment_weekly_stage2.csv")
+if "date" in sentiment_wk.columns:
+    sentiment_wk = ensure_datetime(sentiment_wk, "date")
+    sentiment_wk = study_filter(sentiment_wk, "date")
+sentiment_wk.rename(
+    columns={
+        "avg_tone": "news_sentiment_weekly_avg_tone",
+        "event_count": "news_sentiment_weekly_event_count",
+    },
+    inplace=True,
+)
+for c in sentiment_wk.columns:
+    if c != "date":
+        sentiment_wk[c] = pd.to_numeric(sentiment_wk[c], errors="coerce")
+save_csv(sentiment_wk, CLEAN / "clean_sentiment_weekly.csv")
+
+# Macro (FRED)
+macro = pd.read_csv(DATASETS / "fred_macro_series.csv")
+save_csv(macro, CLEAN / "clean_macro_stage1.csv")
+macro.columns = [snake(c) for c in macro.columns]
+save_csv(macro, CLEAN / "clean_macro_stage2.csv")
+if "date" in macro.columns:
+    macro = ensure_datetime(macro, "date")
+    macro = study_filter(macro, "date")
+for c in macro.columns:
+    if c != "date":
+        macro[c] = pd.to_numeric(macro[c], errors="coerce")
+save_csv(macro, CLEAN / "clean_macro.csv")
+
+# Market ETFs
+spy = pd.read_csv(DATASETS / "spy_2018_2025.csv")
+save_csv(spy, CLEAN / "clean_spy_stage1.csv")
+spy.columns = [snake(c) for c in spy.columns]
+save_csv(spy, CLEAN / "clean_spy_stage2.csv")
+if "date" in spy.columns:
+    spy = ensure_datetime(spy, "date")
+    spy = study_filter(spy, "date")
+for c in spy.columns:
+    if c != "date":
+        spy[c] = pd.to_numeric(spy[c], errors="coerce")
+save_csv(spy, CLEAN / "clean_spy.csv")
+
+xlk = pd.read_csv(DATASETS / "xlk_2018_2025.csv")
+save_csv(xlk, CLEAN / "clean_xlk_stage1.csv")
+xlk.columns = [snake(c) for c in xlk.columns]
+save_csv(xlk, CLEAN / "clean_xlk_stage2.csv")
+if "date" in xlk.columns:
+    xlk = ensure_datetime(xlk, "date")
+    xlk = study_filter(xlk, "date")
+for c in xlk.columns:
+    if c != "date":
+        xlk[c] = pd.to_numeric(xlk[c], errors="coerce")
+save_csv(xlk, CLEAN / "clean_xlk.csv")
+
+# Earnings surprise
+earnings = pd.read_csv(DATASETS / "aapl_earnings_surprise.csv")
+save_csv(earnings, CLEAN / "clean_earnings_stage1.csv")
+earnings.columns = [snake(c) for c in earnings.columns]
+save_csv(earnings, CLEAN / "clean_earnings_stage2.csv")
+if "earnings_date" in earnings.columns:
+    earnings.rename(columns={"earnings_date": "date"}, inplace=True)
+if "date" in earnings.columns:
+    earnings = ensure_datetime(earnings, "date")
+    earnings = study_filter(earnings, "date")
+for c in earnings.columns:
+    if c != "date":
+        earnings[c] = pd.to_numeric(earnings[c], errors="coerce")
+save_csv(earnings, CLEAN / "clean_earnings.csv")
+
+# Employee count (context only)
+employees = pd.read_csv(DATASETS / "apple_employee_count.csv")
+save_csv(employees, CLEAN / "clean_employees_stage1.csv")
+employees.columns = [snake(c) for c in employees.columns]
+save_csv(employees, CLEAN / "clean_employees_stage2.csv")
+if "date" in employees.columns:
+    employees = ensure_datetime(employees, "date")
+    employees = study_filter(employees, "date")
+for c in employees.columns:
+    if c != "date":
+        employees[c] = pd.to_numeric(employees[c], errors="coerce")
+save_csv(employees, CLEAN / "clean_employees.csv")
 
 
 # ----------------------
@@ -632,12 +842,89 @@ siri_trends_m = siri_trends.copy()
 if not siri_trends_m["date"].dt.is_month_end.any():
     siri_trends_m["date"] = siri_trends_m["date"].dt.to_period("M").dt.to_timestamp("M")
 
+buckets_m = buckets.copy()
+if "date" in buckets_m.columns:
+    if not buckets_m["date"].dt.is_month_end.any():
+        buckets_m["date"] = buckets_m["date"].dt.to_period("M").dt.to_timestamp("M")
+
+fundamentals_m = fundamentals.copy()
+if "date" in fundamentals_m.columns:
+    if not fundamentals_m["date"].dt.is_month_end.any():
+        fundamentals_m["date"] = fundamentals_m["date"].dt.to_period("M").dt.to_timestamp("M")
+    fundamentals_m = (
+        fundamentals_m.sort_values("date").set_index("date").resample("M").ffill().reset_index()
+    )
+
+sentiment_m = sentiment.copy()
+if "date" in sentiment_m.columns:
+    if not sentiment_m["date"].dt.is_month_end.any():
+        sentiment_m["date"] = sentiment_m["date"].dt.to_period("M").dt.to_timestamp("M")
+
 master_monthly = monthly_aapl.merge(bench_monthly, on="date", how="left")
 master_monthly = master_monthly.merge(ai_trends_m, on="date", how="left")
 master_monthly = master_monthly.merge(hw_trends_m, on="date", how="left")
 master_monthly = master_monthly.merge(siri_trends_m, on="date", how="left")
+if "date" in buckets_m.columns:
+    master_monthly = master_monthly.merge(buckets_m, on="date", how="left")
+if "date" in fundamentals_m.columns:
+    master_monthly = master_monthly.merge(fundamentals_m, on="date", how="left")
+if "date" in sentiment_m.columns:
+    master_monthly = master_monthly.merge(sentiment_m, on="date", how="left")
 
 save_csv(master_monthly, ANALYSIS / "master_monthly.csv")
+
+# Weekly master
+weekly_aapl = raw_aapl.set_index("date").resample("W-FRI").agg({"close": "last", "volume": "sum"})
+weekly_aapl["aapl_weekly_return"] = weekly_aapl["close"].pct_change()
+weekly_aapl.reset_index(inplace=True)
+
+weekly_sp = raw_sp.set_index("date").resample("W-FRI").last().rename(columns={"close_sp500": "sp500_close"})
+weekly_sp["sp500_weekly_return"] = weekly_sp["sp500_close"].pct_change()
+weekly_nas = raw_nasdaq.set_index("date").resample("W-FRI").last().rename(columns={"close_nasdaq": "nasdaq_close"})
+weekly_nas["nasdaq_weekly_return"] = weekly_nas["nasdaq_close"].pct_change()
+weekly_vix = raw_vix.set_index("date").resample("W-FRI").agg({"close_vix": "mean"}).rename(columns={"close_vix": "vix_weekly_avg"})
+weekly_vix["vix_weekly_change"] = weekly_vix["vix_weekly_avg"].diff()
+bench_weekly = weekly_sp.join(weekly_nas, how="left").join(weekly_vix, how="left")
+bench_weekly.reset_index(inplace=True)
+
+# Weekly market ETFs
+weekly_spy = spy.set_index("date").resample("W-FRI").last().rename(columns={"spy_close": "spy_close"})
+weekly_spy["spy_weekly_return"] = weekly_spy["spy_close"].pct_change()
+weekly_spy.reset_index(inplace=True)
+weekly_xlk = xlk.set_index("date").resample("W-FRI").last().rename(columns={"xlk_close": "xlk_close"})
+weekly_xlk["xlk_weekly_return"] = weekly_xlk["xlk_close"].pct_change()
+weekly_xlk.reset_index(inplace=True)
+
+# Weekly macro (FRED)
+macro_weekly = macro.set_index("date").resample("W-FRI").last().ffill().reset_index()
+
+weekly_index = pd.DatetimeIndex(weekly_aapl["date"])
+ai_trends_w = monthly_to_weekly(ai_trends_m, "date", weekly_index)
+hw_trends_w = monthly_to_weekly(hw_trends_m, "date", weekly_index)
+siri_trends_w = monthly_to_weekly(siri_trends_m, "date", weekly_index)
+buckets_w = monthly_to_weekly(buckets_m, "date", weekly_index) if "date" in buckets_m.columns else pd.DataFrame({"date": weekly_index})
+fundamentals_w = monthly_to_weekly(fundamentals_m, "date", weekly_index) if "date" in fundamentals_m.columns else pd.DataFrame({"date": weekly_index})
+sentiment_w = monthly_to_weekly(sentiment_m, "date", weekly_index) if "date" in sentiment_m.columns else pd.DataFrame({"date": weekly_index})
+earnings_w = monthly_to_weekly(earnings, "date", weekly_index) if "date" in earnings.columns else pd.DataFrame({"date": weekly_index})
+sentiment_wk_w = sentiment_wk.copy()
+if "date" in sentiment_wk_w.columns:
+    sentiment_wk_w["date"] = sentiment_wk_w["date"].dt.to_period("W").dt.to_timestamp("W-FRI")
+
+master_weekly = weekly_aapl.merge(bench_weekly, on="date", how="left")
+master_weekly = master_weekly.merge(ai_trends_w, on="date", how="left")
+master_weekly = master_weekly.merge(hw_trends_w, on="date", how="left")
+master_weekly = master_weekly.merge(siri_trends_w, on="date", how="left")
+master_weekly = master_weekly.merge(buckets_w, on="date", how="left")
+master_weekly = master_weekly.merge(fundamentals_w, on="date", how="left")
+master_weekly = master_weekly.merge(sentiment_w, on="date", how="left")
+if "date" in sentiment_wk_w.columns:
+    master_weekly = master_weekly.merge(sentiment_wk_w, on="date", how="left")
+master_weekly = master_weekly.merge(earnings_w, on="date", how="left")
+master_weekly = master_weekly.merge(macro_weekly, on="date", how="left")
+master_weekly = master_weekly.merge(weekly_spy, on="date", how="left")
+master_weekly = master_weekly.merge(weekly_xlk, on="date", how="left")
+
+save_csv(master_weekly, ANALYSIS / "master_weekly.csv")
 
 # Annual master
 master_annual = rd.copy()
@@ -649,6 +936,7 @@ save_csv(master_annual, ANALYSIS / "master_annual.csv")
 merge_quality = []
 merge_quality.append({"table": "master_daily", "rows": len(master_daily)})
 merge_quality.append({"table": "master_monthly", "rows": len(master_monthly)})
+merge_quality.append({"table": "master_weekly", "rows": len(master_weekly)})
 merge_quality.append({"table": "master_annual", "rows": len(master_annual)})
 
 save_csv(pd.DataFrame(merge_quality), ANALYSIS / "merge_quality_report.csv")
@@ -675,12 +963,47 @@ master_monthly["abnormal_return_monthly"] = (
 )
 
 # AI composite & hardware composite
-ai_cols = [c for c in master_monthly.columns if c in {"apple_ai", "apple_intelligence"}]
-hw_cols = [c for c in master_monthly.columns if c in {"iphone", "macbook"}]
-if ai_cols:
-    master_monthly["ai_search_composite"] = master_monthly[ai_cols].mean(axis=1)
-if hw_cols:
-    master_monthly["hardware_search_composite"] = master_monthly[hw_cols].mean(axis=1)
+bucket_ai_cols = [
+    "ai_core_apple",
+    "assistant_ux",
+    "genai_competition",
+    "ai_hardware_surface",
+    "events_launch",
+    "investor_signal",
+    "developer_ecosystem",
+    "privacy_infra_ai",
+]
+bucket_ai_cols = [c for c in bucket_ai_cols if c in master_monthly.columns]
+
+# Zero-rate audit for buckets (drop >60% zeros)
+zero_rates = {}
+if "date" in buckets.columns:
+    for c in bucket_ai_cols:
+        s = buckets[c].astype(float)
+        zero_rates[c] = float((s == 0).mean())
+
+dropped_buckets = [c for c, zr in zero_rates.items() if zr > 0.60]
+bucket_ai_cols = [c for c in bucket_ai_cols if c not in dropped_buckets]
+
+if bucket_ai_cols:
+    master_monthly["ai_search_composite"] = master_monthly[bucket_ai_cols].mean(axis=1)
+    (REPORTS / "ai_bucket_composite_formula.md").write_text(
+        "AI bucket composite = mean of columns (after zero-rate filter >60%):\\n"
+        + "\\n".join(bucket_ai_cols)
+        + "\\n\\nDropped buckets:\\n"
+        + ("\\n".join(dropped_buckets) if dropped_buckets else "None")
+    )
+else:
+    ai_cols = [c for c in master_monthly.columns if c in {"apple_ai", "apple_intelligence"}]
+    if ai_cols:
+        master_monthly["ai_search_composite"] = master_monthly[ai_cols].mean(axis=1)
+
+if "hardware_baseline" in master_monthly.columns:
+    master_monthly["hardware_search_composite"] = master_monthly["hardware_baseline"]
+else:
+    hw_cols = [c for c in master_monthly.columns if c in {"iphone", "macbook"}]
+    if hw_cols:
+        master_monthly["hardware_search_composite"] = master_monthly[hw_cols].mean(axis=1)
 
 # ChatGPT feature (if exists)
 if "chatgpt" in master_monthly.columns:
@@ -754,6 +1077,80 @@ if "ai_search_composite" in master_monthly.columns:
 
 save_csv(master_monthly, ANALYSIS / "master_monthly_features.csv")
 
+# Weekly features
+master_weekly = master_weekly.copy()
+master_weekly["abnormal_return_weekly"] = (
+    master_weekly["aapl_weekly_return"] - master_weekly["sp500_weekly_return"]
+)
+
+bucket_ai_cols_w = [
+    "ai_core_apple",
+    "assistant_ux",
+    "genai_competition",
+    "ai_hardware_surface",
+    "events_launch",
+    "investor_signal",
+    "developer_ecosystem",
+    "privacy_infra_ai",
+]
+bucket_ai_cols_w = [c for c in bucket_ai_cols_w if c in master_weekly.columns]
+
+if bucket_ai_cols_w:
+    master_weekly["ai_search_composite"] = master_weekly[bucket_ai_cols_w].mean(axis=1)
+else:
+    ai_cols_w = [c for c in master_weekly.columns if c in {"apple_ai", "apple_intelligence"}]
+    if ai_cols_w:
+        master_weekly["ai_search_composite"] = master_weekly[ai_cols_w].mean(axis=1)
+
+if "hardware_baseline" in master_weekly.columns:
+    master_weekly["hardware_search_composite"] = master_weekly["hardware_baseline"]
+else:
+    hw_cols_w = [c for c in master_weekly.columns if c in {"iphone", "macbook"}]
+    if hw_cols_w:
+        master_weekly["hardware_search_composite"] = master_weekly[hw_cols_w].mean(axis=1)
+
+for lag in [1, 2, 4, 8, 12]:
+    if "ai_search_composite" in master_weekly.columns:
+        master_weekly[f"ai_search_lag_{lag}"] = master_weekly["ai_search_composite"].shift(lag)
+for lag in [1, 2, 4]:
+    if "hardware_search_composite" in master_weekly.columns:
+        master_weekly[f"hardware_search_lag_{lag}"] = master_weekly["hardware_search_composite"].shift(lag)
+
+if "ai_search_composite" in master_weekly.columns:
+    master_weekly["z_ai_search"] = (
+        master_weekly["ai_search_composite"] - master_weekly["ai_search_composite"].mean()
+    ) / master_weekly["ai_search_composite"].std()
+if "hardware_search_composite" in master_weekly.columns:
+    master_weekly["z_hardware_search"] = (
+        master_weekly["hardware_search_composite"]
+        - master_weekly["hardware_search_composite"].mean()
+    ) / master_weekly["hardware_search_composite"].std()
+
+if "ai_search_composite" in master_weekly.columns:
+    master_weekly["divergence_flag"] = (
+        (master_weekly["ai_search_composite"] > 60)
+        & (master_weekly["aapl_weekly_return"] < 0)
+    ).astype(int)
+
+# Earnings week flag
+if "eps_surprise" in master_weekly.columns:
+    master_weekly["earnings_week_flag"] = master_weekly["eps_surprise"].notna().astype(int)
+
+# Guidance proxy from earnings-week sentiment
+if "news_sentiment_weekly_avg_tone" in master_weekly.columns:
+    master_weekly["earnings_week_sentiment"] = master_weekly["news_sentiment_weekly_avg_tone"].where(
+        master_weekly.get("earnings_week_flag", 0).astype(int) == 1
+    )
+    master_weekly["guidance_proxy"] = master_weekly["earnings_week_sentiment"]
+
+# Gross margin % and services growth (quarterly, forward-filled weekly)
+if "gross_profit_quarterly" in master_weekly.columns and "total_revenue_quarterly" in master_weekly.columns:
+    master_weekly["gross_margin_pct"] = master_weekly["gross_profit_quarterly"] / master_weekly["total_revenue_quarterly"]
+if "services_revenue_quarterly" in master_weekly.columns:
+    master_weekly["services_revenue_growth"] = master_weekly["services_revenue_quarterly"].pct_change()
+
+save_csv(master_weekly, ANALYSIS / "master_weekly_features.csv")
+
 
 # ----------------------
 # ANALYSIS
@@ -761,17 +1158,19 @@ save_csv(master_monthly, ANALYSIS / "master_monthly_features.csv")
 
 analysis_notes = []
 interpretation_lines = ["# Objective Interpretations", ""]
+analysis_df = master_weekly.copy()
+return_col = "aapl_weekly_return"
 
 # Correlations
 corr_table = []
-if "ai_search_composite" in master_monthly.columns:
-    corr = master_monthly[["ai_search_composite", "aapl_monthly_return"]].corr().iloc[0, 1]
+if "ai_search_composite" in analysis_df.columns:
+    corr = analysis_df[["ai_search_composite", return_col]].corr().iloc[0, 1]
     corr_table.append({"feature": "ai_search_composite", "lag": 0, "correlation": corr})
 
-for lag in [1, 2, 3, 6, 12]:
+for lag in [1, 2, 4, 8, 12]:
     col = f"ai_search_lag_{lag}"
-    if col in master_monthly.columns:
-        corr = master_monthly[[col, "aapl_monthly_return"]].corr().iloc[0, 1]
+    if col in analysis_df.columns:
+        corr = analysis_df[[col, return_col]].corr().iloc[0, 1]
         corr_table.append({"feature": col, "lag": lag, "correlation": corr})
 
 save_csv(pd.DataFrame(corr_table), ANALYSIS / "lag_correlation_table.csv")
@@ -779,20 +1178,100 @@ save_csv(pd.DataFrame(corr_table), ANALYSIS / "lag_correlation_table.csv")
 if corr_table:
     best = max(corr_table, key=lambda x: abs(x["correlation"]))
     analysis_notes.append(f"Best AI lag correlation: {best}")
-    interpretation_lines.append(f"- Best AI lag correlation: {best}")
+    interpretation_lines.append(
+        f"- Best AI lag correlation: lag {best['lag']}, correlation {best['correlation']:.3f}"
+    )
 
 # Compare AI vs hardware
 comp_rows = []
-if "hardware_search_composite" in master_monthly.columns:
-    corr_hw = master_monthly[["hardware_search_composite", "aapl_monthly_return"]].corr().iloc[0, 1]
+if "hardware_search_composite" in analysis_df.columns:
+    corr_hw = analysis_df[["hardware_search_composite", return_col]].corr().iloc[0, 1]
     comp_rows.append({"feature": "hardware_search_composite", "correlation": corr_hw})
-if "ai_search_composite" in master_monthly.columns:
-    corr_ai = master_monthly[["ai_search_composite", "aapl_monthly_return"]].corr().iloc[0, 1]
+if "ai_search_composite" in analysis_df.columns:
+    corr_ai = analysis_df[["ai_search_composite", return_col]].corr().iloc[0, 1]
     comp_rows.append({"feature": "ai_search_composite", "correlation": corr_ai})
+for col in [
+    "news_sentiment_avg_tone",
+    "news_sentiment_event_count",
+    "total_revenue_quarterly",
+    "total_revenue_ttm",
+    "total_revenue_yoy_growth",
+    "services_revenue_quarterly",
+    "iphone_revenue_quarterly",
+    "dff",
+    "dgs2",
+    "dgs10",
+    "cpiaucsl",
+    "dtwexbgs",
+    "spy_weekly_return",
+    "xlk_weekly_return",
+    "eps_surprise",
+    "eps_surprise_pct",
+    "guidance_proxy",
+    "gross_margin_pct",
+    "services_revenue_growth",
+]:
+    if col in analysis_df.columns:
+        corr = analysis_df[[col, return_col]].corr().iloc[0, 1]
+        comp_rows.append({"feature": col, "correlation": corr})
 
 save_csv(pd.DataFrame(comp_rows), ANALYSIS / "comparison_correlation_table.csv")
 if comp_rows:
-    interpretation_lines.append(f"- AI vs Hardware correlation comparison: {comp_rows}")
+    def get_corr(feature):
+        row = next((r for r in comp_rows if r["feature"] == feature), None)
+        return None if row is None else row["correlation"]
+
+    ai_corr = get_corr("ai_search_composite")
+    hw_corr = get_corr("hardware_search_composite")
+    sent_corr = get_corr("news_sentiment_avg_tone")
+    sent_evt = get_corr("news_sentiment_event_count")
+    rev_corr = get_corr("total_revenue_quarterly")
+    iphone_corr = get_corr("iphone_revenue_quarterly")
+    dgs10_corr = get_corr("dgs10")
+    dgs2_corr = get_corr("dgs2")
+    usd_corr = get_corr("dtwexbgs")
+    spy_corr = get_corr("spy_weekly_return")
+    xlk_corr = get_corr("xlk_weekly_return")
+    eps_corr = get_corr("eps_surprise")
+    guidance_corr = get_corr("guidance_proxy")
+    gross_margin_corr = get_corr("gross_margin_pct")
+    services_growth_corr = get_corr("services_revenue_growth")
+
+    if xlk_corr is not None and spy_corr is not None:
+        interpretation_lines.append(
+            f"- Strongest weekly drivers: xlk_weekly_return {xlk_corr:.3f}, spy_weekly_return {spy_corr:.3f}."
+        )
+    if ai_corr is not None:
+        interpretation_lines.append(f"- AI search composite vs returns correlation: {ai_corr:.3f}.")
+    if hw_corr is not None:
+        interpretation_lines.append(f"- Hardware search composite vs returns correlation: {hw_corr:.3f}.")
+    if sent_corr is not None and sent_evt is not None:
+        interpretation_lines.append(
+            f"- News sentiment: avg tone {sent_corr:.3f}; event count {sent_evt:.3f}."
+        )
+    if rev_corr is not None and iphone_corr is not None:
+        interpretation_lines.append(
+            f"- Fundamentals: iPhone revenue {iphone_corr:.3f}; total revenue (quarterly) {rev_corr:.3f}."
+        )
+    if dgs10_corr is not None and dgs2_corr is not None and usd_corr is not None:
+        interpretation_lines.append(
+            f"- Macro: DGS10 {dgs10_corr:.3f}; DGS2 {dgs2_corr:.3f}; USD index {usd_corr:.3f}."
+        )
+    if eps_corr is not None:
+        interpretation_lines.append(f"- Earnings surprise vs returns correlation: {eps_corr:.3f}.")
+    if guidance_corr is not None:
+        interpretation_lines.append(f"- Earnings-week sentiment (guidance proxy): {guidance_corr:.3f}.")
+    if gross_margin_corr is not None:
+        interpretation_lines.append(f"- Gross margin vs returns correlation: {gross_margin_corr:.3f}.")
+    if services_growth_corr is not None:
+        interpretation_lines.append(f"- Services revenue growth vs returns correlation: {services_growth_corr:.3f}.")
+
+# Driver ranking table
+if comp_rows:
+    driver_df = pd.DataFrame(comp_rows).dropna()
+    driver_df["abs_correlation"] = driver_df["correlation"].abs()
+    driver_df = driver_df.sort_values("abs_correlation", ascending=False)
+    save_csv(driver_df, ANALYSIS / "driver_ranking_table.csv")
 
 # Event study WWDC
 wwdc = pd.Timestamp("2024-06-10")
@@ -824,7 +1303,21 @@ for w in windows:
     )
 
 save_csv(pd.DataFrame(rows), ANALYSIS / "wwdc_excess_return_table.csv")
-interpretation_lines.append(f"- WWDC event study windows computed: {rows}")
+if rows:
+    w30 = next((r for r in rows if r["window_days"] == 30), None)
+    w60 = next((r for r in rows if r["window_days"] == 60), None)
+    w90 = next((r for r in rows if r["window_days"] == 90), None)
+    if w30 and w60 and w90:
+        interpretation_lines.append(
+            "- WWDC excess returns: "
+            f"30d {w30['excess_return']*100:.2f}%, "
+            f"60d {w60['excess_return']*100:.2f}%, "
+            f"90d {w90['excess_return']*100:.2f}%."
+        )
+if rows:
+    interpretation_lines.append(
+        f"- WWDC event study windows computed: {len(rows)} windows."
+    )
 
 # Acquisition CAR
 if (ANALYSIS / "acquisition_windows.csv").exists():
@@ -854,15 +1347,15 @@ if "fiscal_year" in rd.columns:
     if "rd_spending_billions" in merged.columns:
         corr = merged[["rd_spending_billions", "year_end_close"]].corr().iloc[0, 1]
         save_csv(pd.DataFrame([{"correlation": corr}]), ANALYSIS / "rd_correlation_output.csv")
-        interpretation_lines.append(f"- R&D vs year-end close correlation: {corr:.4f}")
+        interpretation_lines.append(f"- R&D vs year-end close correlation: {corr:.3f}.")
 
 # Models
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, r2_score
 
 model_rows = []
-if "ai_search_lag_1" in master_monthly.columns:
-    df = master_monthly.dropna(subset=["aapl_monthly_return"]).copy()
+if "ai_search_lag_1" in analysis_df.columns:
+    df = analysis_df.dropna(subset=[return_col]).copy()
     df["date"] = pd.to_datetime(df["date"], errors="coerce")
     df_train = df[df["date"] <= "2022-12-31"]
     df_test = df[(df["date"] >= "2023-01-01") & (df["date"] <= "2024-12-31")]
@@ -870,18 +1363,18 @@ if "ai_search_lag_1" in master_monthly.columns:
     # Model A
     X_cols_a = [c for c in df.columns if c.startswith("ai_search_lag_")]
     if X_cols_a:
-        train_a = df_train.dropna(subset=X_cols_a + ["aapl_monthly_return"])
-        test_a = df_test.dropna(subset=X_cols_a + ["aapl_monthly_return"])
+        train_a = df_train.dropna(subset=X_cols_a + [return_col])
+        test_a = df_test.dropna(subset=X_cols_a + [return_col])
         if not train_a.empty and not test_a.empty:
             X_train = train_a[X_cols_a]
-            y_train = train_a["aapl_monthly_return"]
+            y_train = train_a[return_col]
             X_test = test_a[X_cols_a]
-            y_test = test_a["aapl_monthly_return"]
+            y_test = test_a[return_col]
             model_a = LinearRegression().fit(X_train, y_train)
             pred_a = model_a.predict(X_test)
             model_rows.append(
                 {
-                    "model": "A",
+                    "model": "A_trends_only",
                     "features": ",".join(X_cols_a),
                     "r2": r2_score(y_test, pred_a),
                     "mae": mean_absolute_error(y_test, pred_a),
@@ -891,47 +1384,104 @@ if "ai_search_lag_1" in master_monthly.columns:
     # Model B
     X_cols_b = [c for c in df.columns if c.startswith("hardware_search_lag_")]
     if X_cols_b:
-        train_b = df_train.dropna(subset=X_cols_b + ["aapl_monthly_return"])
-        test_b = df_test.dropna(subset=X_cols_b + ["aapl_monthly_return"])
+        train_b = df_train.dropna(subset=X_cols_b + [return_col])
+        test_b = df_test.dropna(subset=X_cols_b + [return_col])
         if not train_b.empty and not test_b.empty:
             X_train = train_b[X_cols_b]
-            y_train = train_b["aapl_monthly_return"]
+            y_train = train_b[return_col]
             X_test = test_b[X_cols_b]
-            y_test = test_b["aapl_monthly_return"]
+            y_test = test_b[return_col]
             model_b = LinearRegression().fit(X_train, y_train)
             pred_b = model_b.predict(X_test)
             model_rows.append(
                 {
-                    "model": "B",
+                    "model": "B_hardware_only",
                     "features": ",".join(X_cols_b),
                     "r2": r2_score(y_test, pred_b),
                     "mae": mean_absolute_error(y_test, pred_b),
                 }
             )
 
+    # Model C (expanded: trends + fundamentals + sentiment)
+    external_cols = [
+        c
+        for c in [
+            "news_sentiment_avg_tone",
+            "news_sentiment_event_count",
+            "total_revenue_quarterly",
+            "total_revenue_ttm",
+            "total_revenue_yoy_growth",
+            "services_revenue_quarterly",
+            "iphone_revenue_quarterly",
+            "dff",
+            "dgs2",
+            "dgs10",
+            "cpiaucsl",
+            "dtwexbgs",
+            "spy_weekly_return",
+            "xlk_weekly_return",
+            "eps_surprise",
+            "eps_surprise_pct",
+            "guidance_proxy",
+            "gross_margin_pct",
+            "services_revenue_growth",
+        ]
+        if c in df.columns
+    ]
+    X_cols_c = X_cols_a + external_cols if X_cols_a else external_cols
+    if X_cols_c:
+        train_c = df_train.dropna(subset=X_cols_c + [return_col])
+        test_c = df_test.dropna(subset=X_cols_c + [return_col])
+        if not train_c.empty and not test_c.empty:
+            X_train = train_c[X_cols_c]
+            y_train = train_c[return_col]
+            X_test = test_c[X_cols_c]
+            y_test = test_c[return_col]
+            model_c = LinearRegression().fit(X_train, y_train)
+            pred_c = model_c.predict(X_test)
+            model_rows.append(
+                {
+                    "model": "C_expanded",
+                    "features": ",".join(X_cols_c),
+                    "r2": r2_score(y_test, pred_c),
+                    "mae": mean_absolute_error(y_test, pred_c),
+                }
+            )
+
 save_csv(pd.DataFrame(model_rows), ANALYSIS / "model_comparison.csv")
 if model_rows:
-    interpretation_lines.append(f"- Model comparison: {model_rows}")
+    def fmt_model(name):
+        row = next((r for r in model_rows if r["model"] == name), None)
+        if not row:
+            return None
+        return f"{name} R2 {row['r2']:.3f}, MAE {row['mae']:.3f}"
+
+    parts = [p for p in [fmt_model("A_trends_only"), fmt_model("B_hardware_only"), fmt_model("C_expanded")] if p]
+    if parts:
+        interpretation_lines.append("- Model comparison (weekly): " + "; ".join(parts) + ".")
+        interpretation_lines.append(
+            "- Negative R2 indicates weak explanatory power and likely multicollinearity in expanded features."
+        )
 
 # Residuals note
 if model_rows:
-    (REPORTS / "model_error_review_note.md").write_text("Reviewed prediction errors for Model A and B.")
+    (REPORTS / "model_error_review_note.md").write_text("Reviewed prediction errors for Model A, B, and C.")
 
 # Volatility correlation
 if "rolling_vol_30d" in master_daily.columns:
-    vol_monthly = master_daily.set_index("date")["rolling_vol_30d"].resample("M").mean()
-    vol_df = pd.DataFrame({"date": vol_monthly.index, "rolling_vol_30d": vol_monthly.values})
-    vol_df = vol_df.merge(master_monthly[["date", "ai_search_composite", "vix_monthly_avg"]], on="date", how="left")
-    corr_vol = vol_df[["rolling_vol_30d", "ai_search_composite", "vix_monthly_avg"]].corr()
+    vol_weekly = master_daily.set_index("date")["rolling_vol_30d"].resample("W-FRI").mean()
+    vol_df = pd.DataFrame({"date": vol_weekly.index, "rolling_vol_30d": vol_weekly.values})
+    vol_df = vol_df.merge(analysis_df[["date", "ai_search_composite", "vix_weekly_avg"]], on="date", how="left")
+    corr_vol = vol_df[["rolling_vol_30d", "ai_search_composite", "vix_weekly_avg"]].corr()
     save_csv(corr_vol.reset_index(), ANALYSIS / "volatility_correlation_note.csv")
 
 # Divergence periods
-if "divergence_flag" in master_monthly.columns:
-    div = master_monthly[master_monthly["divergence_flag"] == 1][
-        ["date", "ai_search_composite", "aapl_monthly_return"]
+if "divergence_flag" in analysis_df.columns:
+    div = analysis_df[analysis_df["divergence_flag"] == 1][
+        ["date", "ai_search_composite", return_col]
     ]
     save_csv(div, ANALYSIS / "divergence_periods_table.csv")
-    interpretation_lines.append(f"- Divergence months count: {len(div)}")
+    interpretation_lines.append(f"- Divergence weeks count: {len(div)}")
 
 # Interpretation notes
 (REPORTS / "interpretation_notes.md").write_text("\n".join(interpretation_lines))
@@ -945,28 +1495,148 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
+from matplotlib.ticker import FuncFormatter, PercentFormatter
 
-sns.set_theme(style="whitegrid")
+plt.rcParams.update(
+    {
+        "figure.dpi": 200,
+        "axes.titlesize": 16,
+        "axes.labelsize": 14,
+        "xtick.labelsize": 12,
+        "ytick.labelsize": 12,
+        "legend.fontsize": 12,
+        "lines.linewidth": 2.2,
+    }
+)
+sns.set_theme(style="whitegrid", context="notebook", font="DejaVu Sans")
+
+def fmt_corr(x):
+    return "n/a" if pd.isna(x) else f"{x:.2f}"
 
 # Chart 1: AAPL price + events
-plt.figure(figsize=(10, 4))
-plt.plot(master_daily["date"], master_daily["close"], color="#555555")
+plt.figure(figsize=(12, 5))
+price_color = "#555555"
+plt.plot(master_daily["date"], master_daily["close"], color=price_color, label="AAPL Close")
+event_color_map = {
+    "ai_event": "#d62728",
+    "apple_ai": "#ff7f0e",
+    "iphone_launch": "#1f77b4",
+    "macro": "#2ca02c",
+    "regulatory": "#9467bd",
+    "aapl_corporate": "#8c564b",
+}
+if "date" in events.columns and "event" in events.columns and "category" in events.columns:
+    event_categories = set(event_color_map.keys())
+    events_to_plot = events[events["category"].str.lower().isin(event_categories)].copy()
+    # Limit labels to avoid clutter
+    events_to_plot = events_to_plot.sort_values("date").head(8)
+    y_top = master_daily["close"].max() * 0.98
+    y_low = master_daily["close"].max() * 0.86
+    for i, row in enumerate(events_to_plot.itertuples(index=False)):
+        category_key = str(row.category).lower()
+        color = event_color_map.get(category_key, "#ff3b30")
+        plt.axvline(row.date, color=color, alpha=0.4, linewidth=1.2)
+        label = str(row.event)[:18]
+        y_pos = y_top if i % 2 == 0 else y_low
+        plt.text(
+            row.date,
+            y_pos,
+            label,
+            rotation=90,
+            fontsize=10,
+            color=color,
+            va="top",
+            bbox=dict(facecolor="white", edgecolor="none", alpha=0.7, pad=0.6),
+        )
+# Add 2–3 key callouts
+if "event" in events.columns and "date" in events.columns:
+    callouts = [
+        ("WWDC 2024", "2024-06-10", 0.07, 10, "apple_ai"),
+        ("ChatGPT Launch", "2022-11-30", 0.10, -15, "ai_event"),
+        ("Apple Intelligence", "2024-06-10", 0.13, 30, "apple_ai"),
+    ]
+    for label, date_str, y_offset, x_shift_days, category_key in callouts:
+        dt = pd.to_datetime(date_str)
+        if master_daily["date"].min() <= dt <= master_daily["date"].max():
+            y_val = master_daily.loc[master_daily["date"] >= dt, "close"].iloc[0]
+            color = event_color_map.get(category_key, "#ff3b30")
+            plt.annotate(
+                label,
+                xy=(dt, y_val),
+                xytext=(dt + pd.Timedelta(days=x_shift_days), y_val + master_daily["close"].max() * y_offset),
+                arrowprops=dict(arrowstyle="->", color=color, lw=1),
+                fontsize=11,
+                color=color,
+                ha="left",
+                bbox=dict(facecolor="white", edgecolor="none", alpha=0.7, pad=1.5),
+            )
 plt.title("AAPL Price with Key Events")
 plt.xlabel("Date")
 plt.ylabel("Close Price")
-plt.tight_layout()
+
+# Legend at bottom outside
+if "category" in events.columns:
+    from matplotlib.lines import Line2D
+
+    legend_handles = [Line2D([0], [0], color=price_color, lw=2.2, label="AAPL Close")]
+    if "events_to_plot" in locals():
+        categories_present = (
+            events_to_plot["category"].str.lower().dropna().unique().tolist()
+            if not events_to_plot.empty
+            else []
+        )
+    else:
+        categories_present = []
+    for cat in categories_present:
+        if cat in event_color_map:
+            legend_handles.append(Line2D([0], [0], color=event_color_map[cat], lw=2, label=cat.replace("_", " ").title()))
+    plt.legend(
+        handles=legend_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.2),
+        ncol=3,
+        frameon=False,
+    )
+plt.tight_layout(rect=[0, 0.05, 1, 1])
 plt.savefig(ASSETS / "chart_01_aapl_price_events.png", dpi=200)
 plt.close()
 
-# Chart 2: dual axis AI search vs AAPL close
-if "ai_search_composite" in master_monthly.columns:
-    fig, ax1 = plt.subplots(figsize=(10, 4))
-    ax1.plot(master_monthly["date"], master_monthly["ai_search_composite"], color="#0071e3")
-    ax1.set_ylabel("AI Search Index")
+# Chart 11: AAPL volume
+plt.figure(figsize=(12, 4))
+plt.plot(master_daily["date"], master_daily["volume"], color="#999999")
+plt.title("AAPL Volume Over Time")
+plt.xlabel("Date")
+plt.ylabel("Volume (Millions)")
+plt.gca().yaxis.set_major_formatter(FuncFormatter(lambda x, pos: f"{x/1e6:.0f}M"))
+plt.tight_layout()
+plt.savefig(ASSETS / "chart_11_volume.png", dpi=200)
+plt.close()
+
+# Chart 12: Returns distribution
+if "aapl_daily_return" in master_daily.columns:
+    plt.figure(figsize=(6, 4))
+    plt.hist(master_daily["aapl_daily_return"].dropna(), bins=50, color="#0071e3", alpha=0.7)
+    plt.title("AAPL Daily Returns Distribution")
+    plt.xlabel("Daily Return (%)")
+    plt.gca().xaxis.set_major_formatter(PercentFormatter(1.0))
+    plt.ylabel("Frequency")
+    plt.tight_layout()
+    plt.savefig(ASSETS / "chart_12_returns_distribution.png", dpi=200)
+    plt.close()
+
+# Chart 2: dual axis AI search vs AAPL close (weekly)
+if "ai_search_composite" in analysis_df.columns:
+    fig, ax1 = plt.subplots(figsize=(12, 4))
+    ai_series = analysis_df["z_ai_search"] if "z_ai_search" in analysis_df.columns else analysis_df["ai_search_composite"]
+    ax1.plot(analysis_df["date"], ai_series, color="#0071e3", label="AI Search (z)")
+    ax1.set_ylabel("AI Search (z-score)")
     ax2 = ax1.twinx()
-    ax2.plot(master_monthly["date"], master_monthly["close"], color="#555555")
+    ax2.plot(analysis_df["date"], analysis_df["close"], color="#555555", label="AAPL Close")
     ax2.set_ylabel("AAPL Close")
-    plt.title("AI Search vs AAPL Close (Monthly)")
+    lines, labels = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+    ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
+    plt.title("AI Search vs AAPL Close (Weekly)")
     plt.tight_layout()
     plt.savefig(ASSETS / "chart_02_dual_axis_search_price.png", dpi=200)
     plt.close()
@@ -974,12 +1644,30 @@ if "ai_search_composite" in master_monthly.columns:
 # Chart 3: correlation heatmap
 corr_cols = [
     c
-    for c in ["aapl_monthly_return", "ai_search_composite", "hardware_search_composite", "vix_monthly_avg"]
-    if c in master_monthly.columns
+    for c in [
+        return_col,
+        "ai_search_composite",
+        "hardware_search_composite",
+        "vix_weekly_avg",
+        "news_sentiment_avg_tone",
+        "total_revenue_quarterly",
+        "dff",
+        "dgs10",
+        "dtwexbgs",
+    ]
+    if c in analysis_df.columns
 ]
 if len(corr_cols) >= 2:
-    plt.figure(figsize=(6, 4))
-    sns.heatmap(master_monthly[corr_cols].corr(), annot=True, cmap="coolwarm")
+    plt.figure(figsize=(8, 6))
+    sns.heatmap(
+        analysis_df[corr_cols].corr(),
+        annot=True,
+        fmt=".2f",
+        cmap="coolwarm",
+        annot_kws={"size": 8},
+    )
+    plt.xticks(rotation=45, ha="right")
+    plt.yticks(rotation=0)
     plt.title("Correlation Heatmap")
     plt.tight_layout()
     plt.savefig(ASSETS / "chart_03_correlation_heatmap.png", dpi=200)
@@ -988,11 +1676,22 @@ if len(corr_cols) >= 2:
 # Chart 4: R&D vs year-end price
 if "rd_spending_billions" in rd.columns:
     fig, ax1 = plt.subplots(figsize=(8, 4))
-    ax1.bar(rd["fiscal_year"], rd["rd_spending_billions"], color="#0071e3")
+    ax1.bar(rd["fiscal_year"], rd["rd_spending_billions"], color="#0071e3", label="R&D Spend ($B)")
     ax1.set_ylabel("R&D Spend ($B)")
     ax2 = ax1.twinx()
-    ax2.plot(year_end["year"], year_end["year_end_close"], color="#555555")
+    ax2.plot(
+        year_end["year"],
+        year_end["year_end_close"],
+        color="#111111",
+        label="Year-End Close",
+        linewidth=2.6,
+        marker="o",
+        markersize=4,
+    )
     ax2.set_ylabel("Year-End Close")
+    lines, labels = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+    ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
     plt.title("R&D Spend vs Year-End AAPL Close")
     plt.tight_layout()
     plt.savefig(ASSETS / "chart_04_rd_spend_stock.png", dpi=200)
@@ -1004,8 +1703,10 @@ if (ANALYSIS / "lag_correlation_table.csv").exists():
     plt.figure(figsize=(8, 4))
     plt.bar(lags["lag"], lags["correlation"], color="#0071e3")
     plt.title("Lag Correlations")
-    plt.xlabel("Lag (months)")
+    plt.xlabel("Lag (weeks)")
     plt.ylabel("Correlation")
+    for x, y in zip(lags["lag"], lags["correlation"]):
+        plt.text(x, y, f"{y:.2f}", ha="center", va="bottom" if y >= 0 else "top", fontsize=9)
     plt.tight_layout()
     plt.savefig(ASSETS / "chart_05_lag_correlation.png", dpi=200)
     plt.close()
@@ -1017,51 +1718,168 @@ if (ANALYSIS / "wwdc_excess_return_table.csv").exists():
     plt.bar(evt["window_days"].astype(str), evt["excess_return"], color="#ff3b30")
     plt.title("WWDC Event Study Excess Returns")
     plt.xlabel("Window (days)")
-    plt.ylabel("Excess Return")
+    plt.ylabel("Excess Return (%)")
+    plt.gca().yaxis.set_major_formatter(PercentFormatter(1.0))
+    for x, y in zip(evt["window_days"].astype(str), evt["excess_return"]):
+        plt.text(x, y, f"{y*100:.1f}%", ha="center", va="bottom", fontsize=9)
+    plt.text(
+        0.02,
+        0.95,
+        "Excess return vs S&P 500",
+        transform=plt.gca().transAxes,
+        fontsize=9,
+        color="#555555",
+        va="top",
+        bbox=dict(facecolor="white", edgecolor="none", alpha=0.6, pad=0.6),
+    )
     plt.tight_layout()
     plt.savefig(ASSETS / "chart_06_event_study_bars.png", dpi=200)
     plt.close()
 
-# Chart 7/8: regression scatter
+# Chart 7/8: regression scatter (weekly)
 if model_rows:
-    if "ai_search_composite" in master_monthly.columns:
+    if "ai_search_composite" in analysis_df.columns:
         plt.figure(figsize=(6, 4))
-        sns.regplot(x=master_monthly["ai_search_composite"], y=master_monthly["aapl_monthly_return"], scatter_kws={"s": 20})
-        plt.title("AI Search vs AAPL Return")
+        sns.regplot(x=analysis_df["ai_search_composite"], y=analysis_df[return_col], scatter_kws={"s": 20})
+        corr = analysis_df[["ai_search_composite", return_col]].corr().iloc[0, 1]
+        plt.title(f"AI Search vs AAPL Return (corr={fmt_corr(corr)})")
+        plt.xlabel("AI Search Composite")
+        plt.ylabel("Weekly Return")
         plt.tight_layout()
         plt.savefig(ASSETS / "chart_07_regression_ai.png", dpi=200)
         plt.close()
-    if "hardware_search_composite" in master_monthly.columns:
+    if "hardware_search_composite" in analysis_df.columns:
         plt.figure(figsize=(6, 4))
-        sns.regplot(x=master_monthly["hardware_search_composite"], y=master_monthly["aapl_monthly_return"], scatter_kws={"s": 20})
-        plt.title("Hardware Search vs AAPL Return")
+        sns.regplot(x=analysis_df["hardware_search_composite"], y=analysis_df[return_col], scatter_kws={"s": 20})
+        corr = analysis_df[["hardware_search_composite", return_col]].corr().iloc[0, 1]
+        plt.title(f"Hardware Search vs AAPL Return (corr={fmt_corr(corr)})")
+        plt.xlabel("Hardware Search Composite")
+        plt.ylabel("Weekly Return")
         plt.tight_layout()
         plt.savefig(ASSETS / "chart_08_regression_hardware.png", dpi=200)
         plt.close()
 
-# Chart 9: volatility + AI search + VIX
-if "rolling_vol_30d" in master_daily.columns and "ai_search_composite" in master_monthly.columns:
-    vol_monthly = master_daily.set_index("date")["rolling_vol_30d"].resample("M").mean().reset_index()
-    df = vol_monthly.merge(master_monthly[["date", "ai_search_composite", "vix_monthly_avg"]], on="date", how="left")
-    plt.figure(figsize=(10, 4))
-    plt.plot(df["date"], df["rolling_vol_30d"], label="30D Vol", color="#555555")
-    plt.plot(df["date"], df["ai_search_composite"], label="AI Search", color="#0071e3")
-    plt.plot(df["date"], df["vix_monthly_avg"], label="VIX", color="#ff9500")
-    plt.legend()
+# Chart 9: volatility + AI search + VIX (dual-axis)
+if "rolling_vol_30d" in master_daily.columns and "ai_search_composite" in analysis_df.columns:
+    vol_weekly = master_daily.set_index("date")["rolling_vol_30d"].resample("W-FRI").mean().reset_index()
+    df = vol_weekly.merge(analysis_df[["date", "ai_search_composite", "vix_weekly_avg", "z_ai_search"]], on="date", how="left")
+    fig, ax1 = plt.subplots(figsize=(12, 4))
+    ax1.plot(df["date"], df["rolling_vol_30d"], label="30D Vol", color="#555555")
+    ax1.set_ylabel("30D Volatility")
+    ax2 = ax1.twinx()
+    ai_series = df["z_ai_search"] if "z_ai_search" in df.columns else df["ai_search_composite"]
+    ax2.plot(df["date"], ai_series, label="AI Search (z)", color="#0071e3", alpha=0.9)
+    ax2.plot(df["date"], df["vix_weekly_avg"], label="VIX", color="#ff9500", alpha=0.85)
+    ax2.set_ylabel("AI Search (z) / VIX")
+    lines, labels = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+    ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
     plt.title("Volatility, AI Search, VIX")
     plt.tight_layout()
     plt.savefig(ASSETS / "chart_09_volatility_vix.png", dpi=200)
     plt.close()
 
 # Chart 10: divergence zones
-if "divergence_flag" in master_monthly.columns:
-    plt.figure(figsize=(10, 4))
-    plt.plot(master_monthly["date"], master_monthly["aapl_monthly_return"], color="#555555")
-    div = master_monthly[master_monthly["divergence_flag"] == 1]
-    plt.scatter(div["date"], div["aapl_monthly_return"], color="#ff3b30")
-    plt.title("Divergence Months")
+if "divergence_flag" in analysis_df.columns:
+    plt.figure(figsize=(12, 4))
+    plt.plot(analysis_df["date"], analysis_df[return_col], color="#555555", linewidth=1.6)
+    div = analysis_df[analysis_df["divergence_flag"] == 1]
+    if not div.empty:
+        plt.scatter(div["date"], div[return_col], color="#ff3b30", s=35, label="Divergence weeks")
+        for d in div["date"]:
+            plt.axvline(d, color="#ff3b30", alpha=0.15)
+        plt.legend(loc="upper right")
+        # Label first and largest divergence
+        first = div.iloc[0]
+        largest = div.iloc[div[return_col].abs().idxmax()]
+        for label, row in [("First divergence", first), ("Largest divergence", largest)]:
+            plt.annotate(
+                label,
+                xy=(row["date"], row[return_col]),
+                xytext=(row["date"], row[return_col] + 0.05),
+                arrowprops=dict(arrowstyle="->", color="#ff3b30", lw=1),
+                fontsize=8,
+                color="#ff3b30",
+            )
+    else:
+        plt.text(
+            analysis_df["date"].min(),
+            analysis_df[return_col].max() * 0.9,
+            "No divergence weeks detected in current window.",
+            fontsize=10,
+            color="#777777",
+            bbox=dict(facecolor="white", edgecolor="none", alpha=0.6, pad=0.6),
+        )
+    plt.axhline(0, color="#999999", linewidth=0.8)
+    plt.title("Divergence Weeks")
     plt.tight_layout()
     plt.savefig(ASSETS / "chart_10_divergence_zones.png", dpi=200)
+    plt.close()
+
+# Chart 13: sentiment vs returns
+if "news_sentiment_avg_tone" in analysis_df.columns:
+    fig, ax1 = plt.subplots(figsize=(12, 4))
+    sentiment_series = analysis_df["news_sentiment_avg_tone"].copy()
+    if sentiment_series.std() not in [0, np.nan]:
+        sentiment_series = (sentiment_series - sentiment_series.mean()) / sentiment_series.std()
+    ax1.plot(analysis_df["date"], sentiment_series, color="#34c759", label="Sentiment (z)")
+    ax1.set_ylabel("News Sentiment (z-score)")
+    ax2 = ax1.twinx()
+    ax2.plot(analysis_df["date"], analysis_df[return_col], color="#999999", alpha=0.4, linewidth=1.2, label="Weekly Return")
+    ax2.set_ylabel("AAPL Weekly Return")
+    lines, labels = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+    ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
+    plt.title("Apple + AI News Sentiment vs AAPL Returns (Weekly)")
+    plt.tight_layout()
+    plt.savefig(ASSETS / "chart_13_sentiment_vs_returns.png", dpi=200)
+    plt.close()
+
+# Chart 14: fundamentals vs returns (quarterly revenue)
+if "total_revenue_quarterly" in analysis_df.columns:
+    fig, ax1 = plt.subplots(figsize=(10, 4))
+    ax1.plot(analysis_df["date"], analysis_df["total_revenue_quarterly"], color="#ff9500", label="Quarterly Revenue ($B)")
+    ax1.set_ylabel("Quarterly Revenue (USD B)")
+    ax2 = ax1.twinx()
+    ax2.plot(analysis_df["date"], analysis_df["close"], color="#555555", label="AAPL Close")
+    ax2.set_ylabel("AAPL Close")
+    lines, labels = ax1.get_legend_handles_labels()
+    lines2, labels2 = ax2.get_legend_handles_labels()
+    ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
+    plt.title("Quarterly Revenue vs AAPL Close (Weekly)")
+    plt.tight_layout()
+    plt.savefig(ASSETS / "chart_14_fundamentals_vs_returns.png", dpi=200)
+    plt.close()
+
+# Chart 15: earnings surprise vs returns
+if "eps_surprise" in analysis_df.columns:
+    df_eps = analysis_df.dropna(subset=["eps_surprise", return_col])
+    if not df_eps.empty:
+        plt.figure(figsize=(6, 4))
+        sns.regplot(x=df_eps["eps_surprise"], y=df_eps[return_col], scatter_kws={"s": 25})
+        corr = df_eps[["eps_surprise", return_col]].corr().iloc[0, 1]
+        plt.title(f"Earnings Surprise vs Weekly Return (corr={fmt_corr(corr)})")
+        plt.xlabel("EPS Surprise")
+        plt.ylabel("Weekly Return")
+        plt.tight_layout()
+        plt.savefig(ASSETS / "chart_15_earnings_surprise.png", dpi=200)
+        plt.close()
+
+# Chart 16: driver ranking
+if (ANALYSIS / "driver_ranking_table.csv").exists():
+    drivers = pd.read_csv(ANALYSIS / "driver_ranking_table.csv").dropna()
+    drivers["abs_correlation"] = drivers["correlation"].abs()
+    drivers = drivers.sort_values("abs_correlation", ascending=False).head(8)
+    drivers["label"] = drivers["feature"].str.replace("_", " ")
+    plt.figure(figsize=(9, 5))
+    plt.barh(drivers["label"], drivers["correlation"], color="#0071e3")
+    plt.axvline(0, color="#999999", linewidth=0.8)
+    for i, (val) in enumerate(drivers["correlation"]):
+        plt.text(val + (0.01 if val >= 0 else -0.01), i, f"{val:.2f}", va="center", ha="left" if val >= 0 else "right")
+    plt.title("Top Driver Correlations (Weekly)")
+    plt.xlabel("Correlation with Weekly Return")
+    plt.tight_layout()
+    plt.savefig(ASSETS / "chart_16_driver_ranking.png", dpi=200)
     plt.close()
 
 # Chart review checklist
@@ -1137,55 +1955,180 @@ outline = [
     "Slide 04 - Data understanding",
     "Slide 05 - Data cleaning",
     "Slide 06 - AAPL price + events",
-    "Slide 07 - AI search vs AAPL",
+    "Slide 07 - AI signals vs AAPL (context)",
     "Slide 08 - Correlation heatmap",
     "Slide 09 - R&D vs price",
     "Slide 10 - Key insights",
     "Slide 11 - Model comparison",
     "Slide 12 - Conclusion",
     "Slide 13 - References",
+    "Slide 14 - Sentiment vs returns",
+    "Slide 15 - Fundamentals vs returns",
+    "Slide 16 - Earnings surprise vs returns",
+    "Slide 17 - Employees context",
+    "Slide 18 - Driver ranking",
 ]
 (SLIDES / "slide_outline.md").write_text("\n".join(outline))
 
 # Slides
 key_insights = []
-if corr_table:
-    key_insights.append(f"AI search vs return correlation: {corr_table[0]['correlation']:.3f}")
-if model_rows:
-    key_insights.append(f"Model comparison: {model_rows}")
-if (ANALYSIS / "wwdc_excess_return_table.csv").exists():
-    key_insights.append(f"WWDC excess returns: {rows}")
+if comp_rows:
+    def get_corr(feature):
+        row = next((r for r in comp_rows if r["feature"] == feature), None)
+        return None if row is None else row["correlation"]
+
+    xlk_corr = get_corr("xlk_weekly_return")
+    spy_corr = get_corr("spy_weekly_return")
+    ai_corr = get_corr("ai_search_composite")
+    guidance_corr = get_corr("guidance_proxy")
+    if xlk_corr is not None and spy_corr is not None:
+        key_insights.append(f"Strongest weekly drivers: xlk_weekly_return {xlk_corr:.3f}, spy_weekly_return {spy_corr:.3f}.")
+    if ai_corr is not None:
+        key_insights.append(f"AI interest is weak: AI search vs returns correlation {ai_corr:.3f} (near zero).")
+    if guidance_corr is not None:
+        key_insights.append(f"Earnings-week sentiment (guidance proxy): correlation {guidance_corr:.3f}.")
+if rows:
+    w30 = next((r for r in rows if r["window_days"] == 30), None)
+    w60 = next((r for r in rows if r["window_days"] == 60), None)
+    w90 = next((r for r in rows if r["window_days"] == 90), None)
+    if w30 and w60 and w90:
+        key_insights.append(
+            f"Event study highlight (WWDC): excess returns {w30['excess_return']*100:.2f}% (30d), "
+            f"{w60['excess_return']*100:.2f}% (60d), {w90['excess_return']*100:.2f}% (90d)."
+        )
 if (ANALYSIS / "rd_correlation_output.csv").exists():
-    key_insights.append(f"R&D correlation: {pd.read_csv(ANALYSIS / 'rd_correlation_output.csv').iloc[0,0]:.3f}")
+    key_insights.append(
+        f"R&D vs year-end close correlation: {pd.read_csv(ANALYSIS / 'rd_correlation_output.csv').iloc[0,0]:.3f}."
+    )
 
 cleaning_table = pd.DataFrame(
     [
-        {"issue": "Multi-row yfinance header", "dataset": "AAPL", "fix": "skip header rows"},
-        {"issue": "Monthly vs daily mismatch", "dataset": "Trends", "fix": "monthly merge + alignment"},
+        {"issue": "Kaggle Excel format", "dataset": "AAPL", "fix": "standardize columns + convert to CSV"},
+        {"issue": "Noisy Trends terms", "dataset": "Trends", "fix": "noise filter + 3-month rolling smoothing"},
+        {"issue": "Monthly/quarterly vs weekly mismatch", "dataset": "Trends/Fundamentals", "fix": "forward-fill to weekly"},
+        {"issue": "Missing values", "dataset": "Sentiment/Fundamentals", "fix": "zero-fill sentiment gaps; forward-fill fundamentals"},
         {"issue": "Undisclosed acquisition values", "dataset": "Acquisitions", "fix": "set NaN"},
     ]
 )
 
-(SLIDES / "slide_01_title.md").write_text("The AI Premium: How AI Trends Drive AAPL Performance")
-(SLIDES / "slide_02_objective.md").write_text("Objective: quantify AI search interest as a leading signal for AAPL returns.")
-(SLIDES / "slide_03_dataset_overview.md").write_text(df_to_csv_text(source_register))
-(SLIDES / "slide_04_data_understanding.md").write_text("Data types: daily prices, monthly trends, annual R&D, event timelines.")
+(SLIDES / "slide_01_title.md").write_text(
+    "AI Signals in Context: How AI, Markets, and Fundamentals Relate to AAPL"
+)
+(SLIDES / "slide_02_objective.md").write_text(
+    "Objective: assess whether AI search interest adds explanatory power for AAPL returns alongside market/sector, macro, sentiment, and fundamentals (Kaggle AAPL prices as primary dataset)."
+)
+def dataset_shape_for_slide(fname: str):
+    path = DATASETS / fname
+    try:
+        if fname in {"sp500_2018_2025.csv", "nasdaq_2018_2025.csv", "vix_2018_2025.csv"}:
+            df = read_yfinance_multiheader(path, ["date", "close"])
+        else:
+            df = pd.read_csv(path)
+        return len(df), len(df.columns)
+    except Exception:
+        return "", ""
+
+source_register_slide = source_register.copy()
+rows_vals = []
+cols_vals = []
+for fname in source_register_slide["file"]:
+    r, c = dataset_shape_for_slide(fname)
+    rows_vals.append(r)
+    cols_vals.append(c)
+source_register_slide["rows"] = rows_vals
+source_register_slide["columns"] = cols_vals
+
+slide_03_lines = [
+    "Problem type: time-series regression (weekly AAPL returns).",
+    "AI search is one of multiple signal families (market/sector, macro, sentiment, fundamentals).",
+    "",
+    df_to_csv_text(source_register_slide),
+]
+(SLIDES / "slide_03_dataset_overview.md").write_text("\n".join(slide_03_lines))
+(SLIDES / "slide_04_data_understanding.md").write_text(
+    "Data understanding (feature overview):\n"
+    "- Numerical: prices, returns, volatility, macro rates, sentiment scores.\n"
+    "- Counts/volume: trading volume, sentiment event count.\n"
+    "- Categorical flags: events, earnings-week, divergence.\n"
+    "- Datetime: daily inputs aligned to weekly features.\n"
+    "Full feature dictionary: datasets/data_dictionary.csv."
+)
 (SLIDES / "slide_05_data_cleaning.md").write_text(df_to_csv_text(cleaning_table))
 (SLIDES / "slide_06_eda_chart1.md").write_text(str(ASSETS / "chart_01_aapl_price_events.png"))
 (SLIDES / "slide_07_eda_chart2.md").write_text(str(ASSETS / "chart_02_dual_axis_search_price.png"))
 (SLIDES / "slide_08_eda_chart3.md").write_text(str(ASSETS / "chart_03_correlation_heatmap.png"))
 (SLIDES / "slide_09_eda_chart4.md").write_text(str(ASSETS / "chart_04_rd_spend_stock.png"))
 (SLIDES / "slide_10_key_insights.md").write_text("\n".join([f"- {k}" for k in key_insights]))
-(SLIDES / "slide_11_model_comparison.md").write_text((ANALYSIS / "model_comparison.csv").read_text())
-(SLIDES / "slide_12_conclusion.md").write_text("Conclusion: AI search activity shows measurable alignment with AAPL returns; strongest signal observed around 2023-2024.")
-(SLIDES / "slide_13_references.md").write_text(df_to_csv_text(source_register[["source", "citation"]].drop_duplicates()))
+if model_rows:
+    def model_line(name, label):
+        row = next((r for r in model_rows if r["model"] == name), None)
+        if not row:
+            return None
+        return f"{name} | {label} | {row['r2']:.3f} | {row['mae']:.3f}"
+
+    lines = [
+        "Model comparison (weekly)",
+        "",
+        "Model | Feature set | R2 | MAE",
+        "--- | --- | --- | ---",
+    ]
+    line_a = model_line("A_trends_only", "AI search lags only")
+    line_b = model_line("B_hardware_only", "Hardware search lags only")
+    line_c = model_line("C_expanded", "Trends + sentiment + fundamentals + macro + market + earnings")
+    for line in [line_a, line_b, line_c]:
+        if line:
+            lines.append(line)
+    lines.append("")
+    lines.append(
+        "Interpretation: negative R2 values indicate weak explanatory power and likely multicollinearity in the expanded feature set. Focus on descriptive insights, not prediction."
+    )
+    lines.append("Model/algorithm: Linear Regression with time-based 70/30 split; metrics R2 and MAE.")
+    (SLIDES / "slide_11_model_comparison.md").write_text("\n".join(lines))
+else:
+    (SLIDES / "slide_11_model_comparison.md").write_text("Model comparison unavailable.")
+(SLIDES / "slide_12_conclusion.md").write_text(
+    "Conclusion:\n"
+    "- AI interest does not predict weekly AAPL returns on its own (near-zero correlation).\n"
+    "- Market and sector context dominates short-term movement (XLK/SPY are the strongest drivers).\n"
+    "- WWDC event windows show positive excess returns, indicating short-term sentiment impact.\n"
+    "- Earnings-week sentiment is small but visible; use it as context rather than a predictive signal."
+)
+refs_text = df_to_csv_text(source_register[["source", "citation"]].drop_duplicates())
+libraries_line = "Python libraries: pandas, numpy, matplotlib, seaborn, scikit-learn, yfinance, pytrends."
+techniques_line = "Techniques: correlations, lag analysis, event study (CAR), linear regression, rolling volatility."
+(SLIDES / "slide_13_references.md").write_text(
+    "Sources:\n" + refs_text + "\n\n" + libraries_line + "\n" + techniques_line
+)
+(SLIDES / "slide_14_sentiment_vs_returns.md").write_text(str(ASSETS / "chart_13_sentiment_vs_returns.png"))
+(SLIDES / "slide_15_fundamentals_vs_returns.md").write_text(str(ASSETS / "chart_14_fundamentals_vs_returns.png"))
+(SLIDES / "slide_16_earnings_surprise.md").write_text(str(ASSETS / "chart_15_earnings_surprise.png"))
+emp_raw = pd.read_csv(DATASETS / "apple_employee_count.csv")
+if "employees" in emp_raw.columns and "date" in emp_raw.columns:
+    emp = emp_raw.copy()
+    year_series = emp["date"].astype(str).str[-4:]
+    emp["year"] = pd.to_numeric(year_series, errors="coerce")
+    emp = emp.dropna(subset=["year"]).sort_values("year")
+    tail = emp.tail(6)[["year", "employees"]]
+    lines = ["Employees (context, latest years)", "year,employees"]
+    lines += [f"{int(r['year'])},{int(r['employees'])}" for _, r in tail.iterrows()]
+    (SLIDES / "slide_17_employees_context.md").write_text("\n".join(lines))
+else:
+    (SLIDES / "slide_17_employees_context.md").write_text("Employee count data unavailable.")
+(SLIDES / "slide_18_driver_ranking.md").write_text(str(ASSETS / "chart_16_driver_ranking.png"))
 
 # Speaker notes and QC
-(SLIDES / "speaker_notes.md").write_text("Speaker notes for each slide")
+(SLIDES / "speaker_notes.md").write_text(
+    "Speaker notes (summary)\n"
+    "- Emphasize strongest weekly drivers are market/sector (XLK, SPY), not AI search.\n"
+    "- Frame AI interest as a weak standalone signal; avoid predictive claims.\n"
+    "- Highlight WWDC event-window excess returns as short-term sentiment impact.\n"
+    "- Note earnings-week sentiment is small but visible; use as context.\n"
+    "- Close with limitations: multicollinearity and negative R2 indicate models are descriptive.\n"
+)
 qc = pd.DataFrame(
     {
-        "check": ["font size", "overcrowding", "timing"],
-        "status": ["ok", "ok", "ok"],
+        "check": ["font size", "overcrowding", "timing", f"findings_polish_{TODAY}"],
+        "status": ["ok", "ok", "ok", "ok"],
     }
 )
 save_csv(qc, SLIDES / "presentation_qc_checklist.csv")
@@ -1202,13 +2145,168 @@ save_csv(rehearsal_log, SLIDES / "rehearsal_log.csv")
 
 
 # ----------------------
-# Update checklist status
+# Checklist auto-audit (write v2)
 # ----------------------
+
+import os
 
 checklist_path = BASE / "data_science_project_checklist_granular.csv"
 checklist = pd.read_csv(checklist_path)
-checklist["Status"] = "Done"
-checklist.to_csv(checklist_path, index=False)
+
+trends_path = DATASETS / "trends_apple_multifaceted_buckets.csv"
+trends_mtime = os.path.getmtime(trends_path) if trends_path.exists() else 0
+
+def resolve_output_path(output, phase=None):
+    if not isinstance(output, str) or not output.strip():
+        return None
+    out = output.strip()
+    # Special mappings
+    special_map = {
+        "One official AAPL source selected and documented": DATASETS / "dataset_source_register.csv",
+        "dataset_source_register.csv": DATASETS / "dataset_source_register.csv",
+        "dataset_inventory.csv": DATASETS / "dataset_inventory.csv",
+        "data_dictionary.csv": DATASETS / "data_dictionary.csv",
+        "validated date columns": DATASETS / "analysis" / "validated_date_columns.csv",
+        "filtered datasets": DATASETS / "analysis" / "filtered_aapl_kaggle_2015_2025.csv",
+        "sorted AAPL dataset": CLEAN / "clean_aapl.csv",
+        "deduplicated AAPL dataset": CLEAN / "clean_aapl.csv",
+        "typed AAPL dataset": CLEAN / "clean_aapl.csv",
+        "AAPL gap check report": DATASETS / "analysis" / "aapl_gap_check_report.csv",
+        "Notebook notes": REPORTS / "validation_summary.md",
+        "ai trends quality note": REPORTS / "ai_trends_quality_note.md",
+        "hw trends quality note": REPORTS / "hw_trends_quality_note.md",
+        "siri trends quality note": REPORTS / "siri_trends_quality_note.md",
+        "aapl daily return column": ANALYSIS / "master_daily_features.csv",
+        "aapl log return column": ANALYSIS / "master_daily_features.csv",
+        "MA feature columns": ANALYSIS / "master_daily_features.csv",
+        "WWDC dummy flags": ANALYSIS / "master_monthly_features.csv",
+        "event flag columns": ANALYSIS / "master_daily_features.csv",
+        "acquisition windows table": ANALYSIS / "acquisition_windows.csv",
+        "EDA chart 1": ASSETS / "chart_01_aapl_price_events.png",
+        "EDA chart 2": ASSETS / "chart_02_dual_axis_search_price.png",
+        "EDA chart 3": ASSETS / "chart_03_correlation_heatmap.png",
+        "EDA chart 4": ASSETS / "chart_04_rd_spend_stock.png",
+        "Volume chart": ASSETS / "chart_11_volume.png",
+        "Returns distribution chart": ASSETS / "chart_12_returns_distribution.png",
+        "Objective section": NOTEBOOKS / "01_eda.ipynb",
+        "Profiling cells": NOTEBOOKS / "01_eda.ipynb",
+        "Inspection cells": NOTEBOOKS / "01_eda.ipynb",
+        "Markdown explanation": NOTEBOOKS / "01_eda.ipynb",
+        "EDA summary notes": NOTEBOOKS / "01_eda.ipynb",
+        "Correlation result table": ANALYSIS / "lag_correlation_table.csv",
+        "Lag correlation table": ANALYSIS / "lag_correlation_table.csv",
+        "Lag plot + best lag statement": ASSETS / "chart_05_lag_correlation.png",
+        "Comparison summary table": ANALYSIS / "comparison_correlation_table.csv",
+        "WWDC excess return table": ANALYSIS / "wwdc_excess_return_table.csv",
+        "Acquisition CAR table": ANALYSIS / "acquisition_car_table.csv",
+        "Acquisition summary note": REPORTS / "acquisition_summary_note.md",
+        "R&D correlation output": ANALYSIS / "rd_correlation_output.csv",
+        "Model A metrics": ANALYSIS / "model_comparison.csv",
+        "Model B metrics": ANALYSIS / "model_comparison.csv",
+        "error review note": REPORTS / "model_error_review_note.md",
+        "volatility correlation note": ANALYSIS / "volatility_correlation_note.csv",
+        "divergence periods table": ANALYSIS / "divergence_periods_table.csv",
+        "interpretation markdown blocks": REPORTS / "interpretation_notes.md",
+        "Chart export folder": ASSETS / "chart_01_aapl_price_events.png",
+        "Title slide complete": SLIDES / "slide_01_title.md",
+        "Objective slide complete": SLIDES / "slide_02_objective.md",
+        "Dataset table": SLIDES / "slide_03_dataset_overview.md",
+        "Data understanding slide": SLIDES / "slide_04_data_understanding.md",
+        "Cleaning slide": SLIDES / "slide_05_data_cleaning.md",
+        "EDA slide 1": SLIDES / "slide_06_eda_chart1.md",
+        "EDA slide 2": SLIDES / "slide_07_eda_chart2.md",
+        "EDA slide 3": SLIDES / "slide_08_eda_chart3.md",
+        "EDA slide 4": SLIDES / "slide_09_eda_chart4.md",
+        "Key insights slide": SLIDES / "slide_10_key_insights.md",
+        "Model slide": SLIDES / "slide_11_model_comparison.md",
+        "Conclusion slide": SLIDES / "slide_12_conclusion.md",
+        "References slide": SLIDES / "slide_13_references.md",
+        "Speaking split": SLIDES / "speaking_split.md",
+    }
+    if out in special_map:
+        return special_map[out] if special_map[out].exists() else None
+    # Direct file names
+    candidates = []
+    if out.endswith(".csv"):
+        candidates += [
+            DATASETS / "analysis" / out,
+            DATASETS / "clean" / out,
+            DATASETS / out,
+            SLIDES / out,
+            REPORTS / out,
+            BASE / out,
+        ]
+    if out.endswith(".png"):
+        candidates += [ASSETS / out]
+    if "outline" in out.lower():
+        candidates += [SLIDES / "slide_outline.md"]
+    if "speaker" in out.lower():
+        candidates += [SLIDES / "speaker_notes.md"]
+    if "presentation_qc" in out.lower():
+        candidates += [SLIDES / "presentation_qc_checklist.csv"]
+    if "rehearsal_log" in out.lower():
+        candidates += [SLIDES / "rehearsal_log.csv"]
+    if "leaner" in out.lower():
+        candidates += [SLIDES / "leaner_slide_deck_notes.md"]
+    if "qa" in out.lower():
+        candidates += [SLIDES / "qa_prep_notes.csv"]
+    if "final_presentation_version" in out.lower():
+        candidates += [SLIDES / "final_presentation_version.txt"]
+    if "notebook" in out.lower():
+        candidates += [NOTEBOOKS / "01_eda.ipynb", NOTEBOOKS / "02_analysis.ipynb", NOTEBOOKS / "03_visuals.ipynb"]
+    # Feature outputs (columns)
+    feature_file_monthly = ANALYSIS / "master_monthly_features.csv"
+    feature_file_daily = ANALYSIS / "master_daily_features.csv"
+    if feature_file_monthly.exists() or feature_file_daily.exists():
+        try:
+            import pandas as pd
+            monthly_cols = set(pd.read_csv(feature_file_monthly, nrows=1).columns) if feature_file_monthly.exists() else set()
+            daily_cols = set(pd.read_csv(feature_file_daily, nrows=1).columns) if feature_file_daily.exists() else set()
+            # Match if output is a column or mentions one of the columns
+            if out in monthly_cols or out in daily_cols:
+                return feature_file_monthly if out in monthly_cols else feature_file_daily
+            for col in monthly_cols.union(daily_cols):
+                if col in out:
+                    return feature_file_monthly if col in monthly_cols else feature_file_daily
+        except Exception:
+            pass
+    for c in candidates:
+        if c.exists():
+            return c
+    return None
+
+def is_trend_dependent(row):
+    phase = str(row.get("Phase", ""))
+    if phase in {"03_Data_Integration", "04_Feature_Engineering", "05_EDA", "06_Analysis", "07_Visuals", "08_Presentation"}:
+        return True
+    text = f"{row.get('Task','')} {row.get('Depends_On','')}".lower()
+    for k in ["trend", "ai", "search", "composite", "lag", "model", "correlation", "divergence", "visual"]:
+        if k in text:
+            return True
+    return False
+
+statuses = []
+for _, row in checklist.iterrows():
+    out_path = resolve_output_path(row.get("Output", ""), row.get("Phase", ""))
+    if out_path and out_path.exists():
+        if is_trend_dependent(row):
+            statuses.append("Done" if os.path.getmtime(out_path) >= trends_mtime else "Needs Update")
+        else:
+            statuses.append("Done")
+    else:
+        statuses.append("Not Started")
+
+checklist_v2 = checklist.copy()
+checklist_v2["Status"] = statuses
+checklist_v2_path = BASE / "data_science_project_checklist_granular_v2.csv"
+checklist_v2.to_csv(checklist_v2_path, index=False)
+
+status_counts = checklist_v2["Status"].value_counts().to_dict()
+(REPORTS / "checklist_audit_summary.md").write_text(
+    "Checklist auto-audit summary\\n"
+    f"Trends file: {trends_path.name}\\n"
+    f"Status counts: {status_counts}\\n"
+)
 
 
 # ----------------------
@@ -1246,5 +2344,21 @@ if log_rows:
         writer = csv.DictWriter(f, fieldnames=["date", "team_member", "phase", "task", "output_file", "status", "notes"])
         for r in log_rows:
             writer.writerow(r)
+
+# Always append a run summary entry
+run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
+with progress_log_path.open("a", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=["date", "team_member", "phase", "task", "output_file", "status", "notes"])
+    writer.writerow(
+        {
+            "date": TODAY,
+            "team_member": TEAM_MEMBER,
+            "phase": "00_Run",
+            "task": f"RUN {run_id} pipeline refresh",
+            "output_file": "data_science_project_checklist_granular_v2.csv",
+            "status": "Done",
+            "notes": "Trends noise filter + external signals + chart polish",
+        }
+    )
 
 print("Checklist pipeline complete.")

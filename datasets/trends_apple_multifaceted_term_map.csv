@@ -1,51 +1,51 @@
 bucket,term,pull_status,num_terms_requested,num_terms_used,nonzero_ratio,std
-ai_core_apple,Apple AI,bucket_failed,5,0,0.0,0.0
-ai_core_apple,Apple Intelligence,bucket_failed,5,0,0.0,0.0
-ai_core_apple,Apple machine learning,bucket_failed,5,0,0.0,0.0
-ai_core_apple,on-device AI,bucket_failed,5,0,0.0,0.0
-ai_core_apple,Apple AI features,bucket_failed,5,0,0.0,0.0
-assistant_ux,Siri,used,5,5,1.0,14.7025
-assistant_ux,Siri AI,used,5,5,1.0,14.7025
-assistant_ux,Apple assistant,used,5,5,1.0,14.7025
-assistant_ux,Siri shortcuts,used,5,5,1.0,14.7025
-assistant_ux,Siri ChatGPT,used,5,5,1.0,14.7025
-genai_competition,ChatGPT,used,5,5,0.3854,23.1399
-genai_competition,Google Gemini,used,5,5,0.3854,23.1399
-genai_competition,Microsoft Copilot,used,5,5,0.3854,23.1399
-genai_competition,Claude AI,used,5,5,0.3854,23.1399
-genai_competition,OpenAI,used,5,5,0.3854,23.1399
-ai_hardware_surface,iPhone 16 AI,used,5,5,1.0,15.0919
-ai_hardware_surface,iPhone Apple Intelligence,used,5,5,1.0,15.0919
-ai_hardware_surface,MacBook AI,used,5,5,1.0,15.0919
-ai_hardware_surface,Vision Pro,used,5,5,1.0,15.0919
-ai_hardware_surface,Neural Engine,used,5,5,1.0,15.0919
-events_launch,WWDC,used,5,4,1.0,12.2773
-events_launch,Apple keynote,used,5,4,1.0,12.2773
-events_launch,Apple event,used,5,4,1.0,12.2773
-events_launch,iPhone launch,used,5,4,1.0,12.2773
-events_launch,Apple Intelligence WWDC,dropped_zero,5,4,1.0,12.2773
-investor_signal,AAPL earnings,used,5,5,1.0,12.3211
-investor_signal,Apple earnings,used,5,5,1.0,12.3211
-investor_signal,Apple guidance,used,5,5,1.0,12.3211
-investor_signal,AAPL stock,used,5,5,1.0,12.3211
-investor_signal,Apple stock forecast,used,5,5,1.0,12.3211
-developer_ecosystem,Xcode AI,used,5,5,1.0,17.742
-developer_ecosystem,Swift Assist,used,5,5,1.0,17.742
-developer_ecosystem,Apple developer AI,used,5,5,1.0,17.742
-developer_ecosystem,App Intents,used,5,5,1.0,17.742
-developer_ecosystem,Core ML,used,5,5,1.0,17.742
-privacy_infra_ai,Private Cloud Compute,used,5,5,0.2812,16.2355
-privacy_infra_ai,on-device AI,used,5,5,0.2812,16.2355
-privacy_infra_ai,Apple privacy AI,used,5,5,0.2812,16.2355
-privacy_infra_ai,local AI iPhone,used,5,5,0.2812,16.2355
-privacy_infra_ai,secure AI Apple,used,5,5,0.2812,16.2355
-hardware_baseline,iPhone,used,5,5,1.0,8.2157
-hardware_baseline,MacBook,used,5,5,1.0,8.2157
-hardware_baseline,iPad,used,5,5,1.0,8.2157
-hardware_baseline,AirPods,used,5,5,1.0,8.2157
-hardware_baseline,Apple Watch,used,5,5,1.0,8.2157
-consumer_activity,iOS update,used,5,5,1.0,7.3665
-consumer_activity,Apple Store,used,5,5,1.0,7.3665
-consumer_activity,Apple support,used,5,5,1.0,7.3665
-consumer_activity,Apple Music,used,5,5,1.0,7.3665
-consumer_activity,Apple ID,used,5,5,1.0,7.3665
+ai_core_apple,Apple Intelligence,used,5,3,1.0,15.5598
+ai_core_apple,Apple AI,used,5,3,1.0,15.5598
+ai_core_apple,Apple machine learning,dropped_noisy,5,3,1.0,15.5598
+ai_core_apple,iPhone AI,used,5,3,1.0,15.5598
+ai_core_apple,iOS AI,dropped_noisy,5,3,1.0,15.5598
+assistant_ux,Siri,used,5,2,1.0,8.9113
+assistant_ux,Siri AI,dropped_noisy,5,2,1.0,8.9113
+assistant_ux,Apple assistant,used,5,2,1.0,8.9113
+assistant_ux,Siri shortcuts,dropped_noisy,5,2,1.0,8.9113
+assistant_ux,Siri ChatGPT,dropped_noisy,5,2,1.0,8.9113
+genai_competition,ChatGPT,used,5,2,0.3854,21.1171
+genai_competition,Google Gemini,dropped_noisy,5,2,0.3854,21.1171
+genai_competition,Microsoft Copilot,dropped_noisy,5,2,0.3854,21.1171
+genai_competition,Claude AI,dropped_noisy,5,2,0.3854,21.1171
+genai_competition,OpenAI,used,5,2,0.3854,21.1171
+ai_hardware_surface,iPhone AI,used,5,2,1.0,8.3435
+ai_hardware_surface,iOS AI,dropped_noisy,5,2,1.0,8.3435
+ai_hardware_surface,Neural Engine,dropped_noisy,5,2,1.0,8.3435
+ai_hardware_surface,Apple Neural Engine,dropped_noisy,5,2,1.0,8.3435
+ai_hardware_surface,Vision Pro,used,5,2,1.0,8.3435
+events_launch,WWDC,used,5,4,1.0,6.6753
+events_launch,Apple keynote,used,5,4,1.0,6.6753
+events_launch,Apple event,used,5,4,1.0,6.6753
+events_launch,iPhone launch,used,5,4,1.0,6.6753
+events_launch,Apple Intelligence WWDC,dropped_noisy,5,4,1.0,6.6753
+investor_signal,AAPL earnings,used,5,4,1.0,11.0574
+investor_signal,Apple earnings,used,5,4,1.0,11.0574
+investor_signal,Apple guidance,dropped_noisy,5,4,1.0,11.0574
+investor_signal,AAPL stock,used,5,4,1.0,11.0574
+investor_signal,Apple stock forecast,used,5,4,1.0,11.0574
+developer_ecosystem,Xcode AI,dropped_noisy,5,3,1.0,13.4868
+developer_ecosystem,Swift Assist,used,5,3,1.0,13.4868
+developer_ecosystem,Apple developer AI,dropped_noisy,5,3,1.0,13.4868
+developer_ecosystem,App Intents,used,5,3,1.0,13.4868
+developer_ecosystem,Core ML,used,5,3,1.0,13.4868
+privacy_infra_ai,Apple privacy,used,5,2,1.0,17.063
+privacy_infra_ai,Private Cloud Compute,dropped_noisy,5,2,1.0,17.063
+privacy_infra_ai,Apple private cloud,dropped_noisy,5,2,1.0,17.063
+privacy_infra_ai,on device AI,dropped_noisy,5,2,1.0,17.063
+privacy_infra_ai,local AI,used,5,2,1.0,17.063
+hardware_baseline,iPhone,used,5,5,1.0,8.6882
+hardware_baseline,MacBook,used,5,5,1.0,8.6882
+hardware_baseline,iPad,used,5,5,1.0,8.6882
+hardware_baseline,AirPods,used,5,5,1.0,8.6882
+hardware_baseline,Apple Watch,used,5,5,1.0,8.6882
+consumer_activity,iOS update,used,5,5,1.0,7.9836
+consumer_activity,Apple Store,used,5,5,1.0,7.9836
+consumer_activity,Apple support,used,5,5,1.0,7.9836
+consumer_activity,Apple Music,used,5,5,1.0,7.9836
+consumer_activity,Apple ID,used,5,5,1.0,7.9836

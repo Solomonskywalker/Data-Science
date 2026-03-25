@@ -1,0 +1,1 @@
+Checklist auto-audit summary\nTrends file: trends_apple_multifaceted_buckets.csv\nStatus counts: {'Done': 138}\n

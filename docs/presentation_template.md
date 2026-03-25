@@ -11,7 +11,7 @@
 
 | # | Name | Student ID | Department |
 |---|------|-----------|------------|
-| 1 | Kudomo-Abasi Ekapenyong | | |
+| 1 | Kudomo-Abasi Ekpo | | |
 | 2 | Solomon | | |
 | 3 | Dovlet Rustemov | | |
 | 4 | Mahissa | | |
@@ -38,7 +38,7 @@ To determine whether public interest in AI (measured via Google Search Trends) a
 
 | Dataset | Source | Rows | Columns |
 |---------|--------|------|---------|
-| AAPL Daily Stock Price | Yahoo Finance (yfinance) | 2,010 | 6 |
+| AAPL Daily Stock Price | Kaggle (10-year daily AAPL prices) | 2,010 | 6 |
 | S&P 500 Daily Price | Yahoo Finance | 2,010 | 2 |
 | Google Trends (AI searches) | Google Trends (pytrends) | 96 | 3 |
 | Google Trends (hardware) | Google Trends (pytrends) | 96 | 3 |
@@ -77,11 +77,11 @@ To determine whether public interest in AI (measured via Google Search Trends) a
 
 | Issue | Dataset | Method | Reason |
 |-------|---------|--------|--------|
-| 3-row multi-level header | AAPL CSV | Skip rows 0–2 on load | yfinance export format |
+| Excel format | AAPL CSV | Convert to CSV + standardize columns | Kaggle Excel export |
 | Weekend/holiday gaps | All daily data | Not filled — standard for financial data | Markets are closed |
 | Monthly → Daily mismatch | Google Trends | Forward-fill to daily frequency | Preserves signal without inventing data |
 | Missing acquisition values | Acquisitions CSV | Retained as `—` (undisclosed) | Apple routinely does not disclose deal values |
-| No missing values | Stock, VIX, S&P500, NASDAQ | N/A | Clean yfinance download |
+| No missing values | Stock, VIX, S&P500, NASDAQ | N/A | Clean Kaggle/yfinance sources |
 
 **Result:** No rows dropped. All datasets clean and mergeable.
 
@@ -152,7 +152,7 @@ Bar + line combo: R&D spend ($B) bars by year, AAPL year-end price as line
 
 | # | Resource |
 |---|----------|
-| 1 | Yahoo Finance via `yfinance` Python library — AAPL, ^GSPC, ^IXIC, ^VIX |
+| 1 | Kaggle daily AAPL prices; Yahoo Finance via `yfinance` — ^GSPC, ^IXIC, ^VIX |
 | 2 | Google Trends via `pytrends` Python library |
 | 3 | Apple Inc. Annual Reports — R&D spending figures |
 | 4 | Wikipedia — List of Apple acquisitions |

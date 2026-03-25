@@ -1,1 +1,1 @@
-Reviewed prediction errors for Model A and B.
+Reviewed prediction errors for Model A, B, and C.

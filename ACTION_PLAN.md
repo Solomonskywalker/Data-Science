@@ -59,7 +59,7 @@ Every session: `source venv/bin/activate` before running any notebook.
 
 | Dataset | Issue | Fix |
 |---------|-------|-----|
-| `aapl_yfinance_2018_2025.csv` | 3-row multi-level header | `pd.read_csv(..., header=2)` or `skiprows=...` |
+| `aapl_kaggle_2015_2025.csv` | Excel source | Convert to CSV + standardize columns |
 | Google Trends | Monthly — stock is daily | `resample` or forward-fill after merge |
 | `apple_rd_spending.csv` | Annual — standalone analysis | Do NOT merge into daily frame |
 | `apple_acquisitions_ai.csv` | Undisclosed deal values (`—`) | Keep as-is; use dates only |

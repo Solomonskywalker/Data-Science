@@ -1,4 +1,6 @@
-- AI search vs return correlation: 0.003
-- Model comparison: [{'model': 'A', 'features': 'ai_search_lag_1,ai_search_lag_2,ai_search_lag_3,ai_search_lag_6,ai_search_lag_12', 'r2': -8539.256896167542, 'mae': 2.9656280047127446}, {'model': 'B', 'features': 'hardware_search_lag_1,hardware_search_lag_2,hardware_search_lag_3', 'r2': -0.2779231149987911, 'mae': 0.0549850292830486}]
-- WWDC excess returns: [{'window_days': 30, 'aapl_return': np.float64(0.2925958088172831), 'sp500_return': np.float64(0.06415146871365995), 'excess_return': np.float64(0.22844434010362313)}, {'window_days': 60, 'aapl_return': np.float64(0.28866692329429755), 'sp500_return': np.float64(0.0685237448004079), 'excess_return': np.float64(0.22014317849388965)}, {'window_days': 90, 'aapl_return': np.float64(0.26372533314426794), 'sp500_return': np.float64(0.20550810161054778), 'excess_return': np.float64(0.05821723153372016)}]
-- R&D correlation: 0.897
+# Key Insights
+- Strongest weekly drivers: `xlk_weekly_return` 0.801, `spy_weekly_return` 0.712.
+- AI interest is weak: AI search vs returns correlation -0.078 (near zero).
+- Earnings-week sentiment (guidance proxy): correlation 0.128.
+- Event study highlight (WWDC): excess returns 22.85% (30d), 22.01% (60d), 5.82% (90d).
+- R&D vs year-end close correlation: 0.897.

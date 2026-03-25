@@ -1,0 +1,51 @@
+bucket,term,mean,std,cov,zero_ratio,status,zero_ratio_threshold,cov_threshold
+ai_core_apple,Apple Intelligence,2.6458,5.9701,2.2564,0.8021,used,0.85,3.0
+ai_core_apple,Apple AI,5.3229,15.4514,2.9028,0.5,used,0.85,3.0
+ai_core_apple,Apple machine learning,0.1458,0.6321,4.3345,0.9479,dropped_noisy,0.85,3.0
+ai_core_apple,iPhone AI,5.375,14.3705,2.6736,0.0521,used,0.85,3.0
+ai_core_apple,iOS AI,1.8125,5.7698,3.1833,0.6562,dropped_noisy,0.85,3.0
+assistant_ux,Siri,75.3542,7.6722,0.1018,0.0,used,0.7,2.0
+assistant_ux,Siri AI,0.2604,0.5476,2.1029,0.7917,dropped_noisy,0.7,2.0
+assistant_ux,Apple assistant,1.2188,1.5162,1.2441,0.125,used,0.7,2.0
+assistant_ux,Siri shortcuts,0.2292,0.5327,2.3245,0.8125,dropped_noisy,0.7,2.0
+assistant_ux,Siri ChatGPT,0.1146,0.3202,2.7944,0.8854,dropped_noisy,0.7,2.0
+genai_competition,ChatGPT,16.7812,27.8795,1.6613,0.6146,used,0.7,2.0
+genai_competition,Google Gemini,0.6146,2.2213,3.6143,0.75,dropped_noisy,0.7,2.0
+genai_competition,Microsoft Copilot,0.0521,0.2234,4.2885,0.9479,dropped_noisy,0.7,2.0
+genai_competition,Claude AI,0.1562,0.365,2.336,0.8438,dropped_noisy,0.7,2.0
+genai_competition,OpenAI,1.0417,2.077,1.9939,0.6146,used,0.7,2.0
+ai_hardware_surface,iPhone AI,3.3854,9.8711,2.9158,0.5417,used,0.85,3.0
+ai_hardware_surface,iOS AI,1.1979,3.8787,3.2379,0.6979,dropped_noisy,0.85,3.0
+ai_hardware_surface,Neural Engine,0.0625,0.2833,4.5329,0.9479,dropped_noisy,0.85,3.0
+ai_hardware_surface,Apple Neural Engine,0.0417,0.2009,4.821,0.9583,dropped_noisy,0.85,3.0
+ai_hardware_surface,Vision Pro,4.7917,11.3192,2.3623,0.0,used,0.85,3.0
+events_launch,WWDC,4.0938,7.8674,1.9218,0.1042,used,0.7,2.0
+events_launch,Apple keynote,2.2292,3.1472,1.4118,0.0312,used,0.7,2.0
+events_launch,Apple event,9.0104,14.6614,1.6272,0.0,used,0.7,2.0
+events_launch,iPhone launch,6.4167,8.1041,1.263,0.0,used,0.7,2.0
+events_launch,Apple Intelligence WWDC,0.0208,0.1436,6.8916,0.9792,dropped_noisy,0.7,2.0
+investor_signal,AAPL earnings,0.8438,0.9099,1.0784,0.4375,used,0.7,2.0
+investor_signal,Apple earnings,4.0208,7.5881,1.8872,0.0104,used,0.7,2.0
+investor_signal,Apple guidance,3.3438,14.681,4.3906,0.9375,dropped_noisy,0.7,2.0
+investor_signal,AAPL stock,31.1771,13.0158,0.4175,0.0,used,0.7,2.0
+investor_signal,Apple stock forecast,1.0521,1.0894,1.0354,0.3021,used,0.7,2.0
+developer_ecosystem,Xcode AI,2.9688,8.0347,2.7064,0.625,dropped_noisy,0.7,2.0
+developer_ecosystem,Swift Assist,1.1875,1.5581,1.3121,0.2917,used,0.7,2.0
+developer_ecosystem,Apple developer AI,3.625,13.4166,3.7011,0.6562,dropped_noisy,0.7,2.0
+developer_ecosystem,App Intents,1.4583,2.5584,1.7544,0.2188,used,0.7,2.0
+developer_ecosystem,Core ML,11.9479,16.4984,1.3809,0.0,used,0.7,2.0
+privacy_infra_ai,Apple privacy,3.0,5.5536,1.8512,0.0,used,0.85,3.0
+privacy_infra_ai,Private Cloud Compute,0.1042,0.4697,4.5091,0.9479,dropped_noisy,0.85,3.0
+privacy_infra_ai,Apple private cloud,0.1458,0.6321,4.3345,0.9479,dropped_noisy,0.85,3.0
+privacy_infra_ai,on device AI,1.0312,3.2524,3.1538,0.75,dropped_noisy,0.85,3.0
+privacy_infra_ai,local AI,7.1979,20.5875,2.8602,0.4688,used,0.85,3.0
+hardware_baseline,iPhone,59.5,8.5618,0.1439,0.0,used,0.7,2.0
+hardware_baseline,MacBook,5.8542,0.9174,0.1567,0.0,used,0.7,2.0
+hardware_baseline,iPad,10.2396,1.4707,0.1436,0.0,used,0.7,2.0
+hardware_baseline,AirPods,4.1146,1.45,0.3524,0.0,used,0.7,2.0
+hardware_baseline,Apple Watch,5.1667,1.1113,0.2151,0.0,used,0.7,2.0
+consumer_activity,iOS update,6.7292,4.3078,0.6402,0.0,used,0.7,2.0
+consumer_activity,Apple Store,57.6771,12.5568,0.2177,0.0,used,0.7,2.0
+consumer_activity,Apple support,13.0208,10.2977,0.7909,0.0,used,0.7,2.0
+consumer_activity,Apple Music,34.6146,11.9564,0.3454,0.0,used,0.7,2.0
+consumer_activity,Apple ID,38.4062,4.2416,0.1104,0.0,used,0.7,2.0

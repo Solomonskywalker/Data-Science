@@ -9,7 +9,7 @@ Generate all visual assets needed for the presentation using Python and Codex, a
 ### 1) AAPL Price with Key Events (Slide 6)
 
 - Objective link: Objective 2
-- Inputs: `aapl_yfinance_2018_2025.csv`, `key_events_timeline.csv`
+- Inputs: `aapl_kaggle_2015_2025.csv`, `key_events_timeline.csv`
 - Chart type: line chart + vertical event markers
 - Output file: `datasets/archive/appl_1980_2026/chart_aapl_key_events.png`
 - Caption: highlight price regime changes around major AI/macroeconomic events.
@@ -17,7 +17,7 @@ Generate all visual assets needed for the presentation using Python and Codex, a
 ### 2) Google Trends vs AAPL Price (Slide 7)
 
 - Objective link: Objective 1
-- Inputs: `trends_apple_ai_intelligence.csv`, `aapl_yfinance_2018_2025.csv`
+- Inputs: `trends_apple_ai_intelligence.csv`, `aapl_kaggle_2015_2025.csv`
 - Chart type: dual-axis line chart (trend index vs close price)
 - Output file: `datasets/archive/appl_1980_2026/chart_trends_vs_price.png`
 - Caption: show whether trend spikes lead or lag price movement.

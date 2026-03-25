@@ -1,7 +1,7 @@
 # Project Instructions — The AI Premium
 
 **Course:** AIE505 — Data Science and Artificial Intelligence
-**Team:** Kudomo-Abasi Ekapenyong · Solomon (Skywalker) · Dovlet Rustemov
+**Team:** Kudomo-Abasi Ekpo · Solomon (Skywalker) · Dovlet Rustemov
 **Log:** [`progress_log.csv`](progress_log.csv)
 
 ---
@@ -23,7 +23,7 @@
 
 | Task | File(s) | Status |
 |------|---------|--------|
-| AAPL daily stock price (2018–2025) | `aapl_yfinance_2018_2025.csv` | Done |
+| AAPL daily stock price (2018–2025) | `aapl_kaggle_2015_2025.csv` | Done |
 | S&P 500 daily price (2018–2025) | `sp500_2018_2025.csv` | Done |
 | NASDAQ daily price (2018–2025) | `nasdaq_2018_2025.csv` | Done |
 | VIX volatility index (2018–2025) | `vix_2018_2025.csv` | Done |

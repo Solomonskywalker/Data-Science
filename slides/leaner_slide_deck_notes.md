@@ -1,1 +1,2 @@
-Notes on trimming slide content if needed.
+# Leaner Slide Deck Notes
+- Notes on trimming slide content if needed.

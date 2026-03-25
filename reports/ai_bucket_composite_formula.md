@@ -1,0 +1,1 @@
+AI bucket composite = mean of columns (after zero-rate filter >60%):\nai_core_apple\nassistant_ux\nai_hardware_surface\nevents_launch\ninvestor_signal\ndeveloper_ecosystem\nprivacy_infra_ai\n\nDropped buckets:\ngenai_competition

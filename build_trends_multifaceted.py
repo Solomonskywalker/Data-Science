@@ -22,18 +22,27 @@ TERM_MAP_CSV = DATA_DIR / "trends_apple_multifaceted_term_map.csv"
 
 TIMEFRAME = "2018-01-01 2025-12-31"
 MONTH_INDEX = pd.date_range("2018-01-01", "2025-12-01", freq="MS")
-GEO = "US"
+# Empty geo string = Worldwide in pytrends
+GEO = ""
 REQUEST_TIMEOUT = (10, 25)
 SLEEP_SECONDS = 2.0
 MAX_RETRIES = 5
+ZERO_RATIO_THRESHOLD = 0.70
+COV_THRESHOLD = 2.0
+SMOOTHING_WINDOW = 3
+BUCKET_THRESHOLDS = {
+    "ai_core_apple": (0.85, 3.0),
+    "privacy_infra_ai": (0.85, 3.0),
+    "ai_hardware_surface": (0.85, 3.0),
+}
 
 BUCKETS: Dict[str, List[str]] = {
     "ai_core_apple": [
-        "Apple AI",
         "Apple Intelligence",
+        "Apple AI",
         "Apple machine learning",
-        "on-device AI",
-        "Apple AI features",
+        "iPhone AI",
+        "iOS AI",
     ],
     "assistant_ux": [
         "Siri",
@@ -50,11 +59,11 @@ BUCKETS: Dict[str, List[str]] = {
         "OpenAI",
     ],
     "ai_hardware_surface": [
-        "iPhone 16 AI",
-        "iPhone Apple Intelligence",
-        "MacBook AI",
-        "Vision Pro",
+        "iPhone AI",
+        "iOS AI",
         "Neural Engine",
+        "Apple Neural Engine",
+        "Vision Pro",
     ],
     "events_launch": [
         "WWDC",
@@ -78,11 +87,11 @@ BUCKETS: Dict[str, List[str]] = {
         "Core ML",
     ],
     "privacy_infra_ai": [
+        "Apple privacy",
         "Private Cloud Compute",
-        "on-device AI",
-        "Apple privacy AI",
-        "local AI iPhone",
-        "secure AI Apple",
+        "Apple private cloud",
+        "on device AI",
+        "local AI",
     ],
     "hardware_baseline": [
         "iPhone",
@@ -179,27 +188,91 @@ def _interest_over_time(pytrends: TrendReq, terms: List[str]) -> pd.DataFrame:
     return pd.DataFrame()
 
 
-def _build_bucket(pytrends: TrendReq, bucket: str, terms: List[str]) -> tuple[pd.Series, List[dict]]:
+def _build_bucket(pytrends: TrendReq, bucket: str, terms: List[str]) -> tuple[pd.Series, List[dict], List[dict]]:
     frame = _interest_over_time(pytrends, terms)
     if frame.empty:
         raise RuntimeError(f"No data returned for bucket '{bucket}'")
 
     normalized_series: List[pd.Series] = []
     term_rows: List[dict] = []
+    audit_rows: List[dict] = []
 
     for term in terms:
         if term not in frame.columns:
             term_rows.append({"bucket": bucket, "term": term, "pull_status": "dropped_missing"})
+            audit_rows.append(
+                {
+                    "bucket": bucket,
+                    "term": term,
+                    "mean": 0.0,
+                    "std": 0.0,
+                    "cov": 0.0,
+                    "zero_ratio": 1.0,
+                    "status": "dropped_missing",
+                    "zero_ratio_threshold": BUCKET_THRESHOLDS.get(bucket, (ZERO_RATIO_THRESHOLD, COV_THRESHOLD))[0],
+                    "cov_threshold": BUCKET_THRESHOLDS.get(bucket, (ZERO_RATIO_THRESHOLD, COV_THRESHOLD))[1],
+                }
+            )
             continue
 
         series = _monthly(frame[term].astype(float))
         max_value = float(series.max())
         if max_value <= 0:
             term_rows.append({"bucket": bucket, "term": term, "pull_status": "dropped_zero"})
+            audit_rows.append(
+                {
+                    "bucket": bucket,
+                    "term": term,
+                    "mean": 0.0,
+                    "std": 0.0,
+                    "cov": 0.0,
+                    "zero_ratio": 1.0,
+                    "status": "dropped_zero",
+                    "zero_ratio_threshold": BUCKET_THRESHOLDS.get(bucket, (ZERO_RATIO_THRESHOLD, COV_THRESHOLD))[0],
+                    "cov_threshold": BUCKET_THRESHOLDS.get(bucket, (ZERO_RATIO_THRESHOLD, COV_THRESHOLD))[1],
+                }
+            )
             continue
 
-        normalized_series.append((series / max_value) * 100.0)
+        mean_value = float(series.mean())
+        std_value = float(series.std())
+        cov_value = float(std_value / mean_value) if mean_value > 0 else float("inf")
+        zero_ratio = float((series == 0).mean())
+        zr_threshold, cov_threshold = BUCKET_THRESHOLDS.get(bucket, (ZERO_RATIO_THRESHOLD, COV_THRESHOLD))
+        if zero_ratio > zr_threshold or cov_value > cov_threshold:
+            term_rows.append({"bucket": bucket, "term": term, "pull_status": "dropped_noisy"})
+            audit_rows.append(
+                {
+                    "bucket": bucket,
+                    "term": term,
+                    "mean": round(mean_value, 4),
+                    "std": round(std_value, 4),
+                    "cov": round(cov_value, 4),
+                    "zero_ratio": round(zero_ratio, 4),
+                    "status": "dropped_noisy",
+                    "zero_ratio_threshold": zr_threshold,
+                    "cov_threshold": cov_threshold,
+                }
+            )
+            continue
+
+        normalized = (series / max_value) * 100.0
+        smoothed = normalized.rolling(SMOOTHING_WINDOW, min_periods=1).mean()
+        normalized_series.append(smoothed)
         term_rows.append({"bucket": bucket, "term": term, "pull_status": "used"})
+        audit_rows.append(
+            {
+                "bucket": bucket,
+                "term": term,
+                "mean": round(mean_value, 4),
+                "std": round(std_value, 4),
+                "cov": round(cov_value, 4),
+                "zero_ratio": round(zero_ratio, 4),
+                "status": "used",
+                "zero_ratio_threshold": zr_threshold,
+                "cov_threshold": cov_threshold,
+            }
+        )
 
     if not normalized_series:
         raise RuntimeError(f"No usable terms after filtering for bucket '{bucket}'")
@@ -217,7 +290,7 @@ def _build_bucket(pytrends: TrendReq, bucket: str, terms: List[str]) -> tuple[pd
         row["nonzero_ratio"] = nonzero_ratio
         row["std"] = std_value
 
-    return bucket_series, term_rows
+    return bucket_series, term_rows, audit_rows
 
 
 def _build_legacy_frame(bucket_frame: pd.DataFrame) -> pd.DataFrame:
@@ -233,13 +306,15 @@ def build() -> None:
 
     bucket_series_list: List[pd.Series] = []
     term_rows: List[dict] = []
+    audit_rows: List[dict] = []
 
     for bucket, terms in BUCKETS.items():
         print(f"Building bucket: {bucket} ({', '.join(terms[:5])})")
         try:
-            series, rows = _build_bucket(pytrends, bucket, terms[:5])
+            series, rows, audit = _build_bucket(pytrends, bucket, terms[:5])
             bucket_series_list.append(series)
             term_rows.extend(rows)
+            audit_rows.extend(audit)
         except Exception as exc:
             print(f"[warn] bucket_failed: {bucket} err={exc}")
             failed_series = pd.Series(0.0, index=MONTH_INDEX, name=bucket)
@@ -256,6 +331,19 @@ def build() -> None:
                         "std": 0.0,
                     }
                 )
+                audit_rows.append(
+                    {
+                        "bucket": bucket,
+                        "term": term,
+                        "mean": 0.0,
+                        "std": 0.0,
+                        "cov": 0.0,
+                        "zero_ratio": 1.0,
+                        "status": "bucket_failed",
+                        "zero_ratio_threshold": BUCKET_THRESHOLDS.get(bucket, (ZERO_RATIO_THRESHOLD, COV_THRESHOLD))[0],
+                        "cov_threshold": BUCKET_THRESHOLDS.get(bucket, (ZERO_RATIO_THRESHOLD, COV_THRESHOLD))[1],
+                    }
+                )
         _sleep()
 
     bucket_frame = pd.concat(bucket_series_list, axis=1).sort_index()
@@ -263,12 +351,21 @@ def build() -> None:
     bucket_frame = bucket_frame.reset_index()
     bucket_frame = bucket_frame[["date", *BUCKETS.keys()]]
 
+    # Zero-rate audit per bucket (share of months with value == 0)
+    zero_audit = []
+    for col in BUCKETS.keys():
+        series = bucket_frame[col].astype(float)
+        zero_rate = float((series == 0).mean())
+        zero_audit.append({"bucket": col, "zero_rate": round(zero_rate, 4)})
+    pd.DataFrame(zero_audit).to_csv(DATA_DIR / "trends_bucket_zero_audit.csv", index=False)
+
     legacy_frame = _build_legacy_frame(bucket_frame)
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     bucket_frame.to_csv(BUCKET_OUT_CSV, index=False)
     legacy_frame.to_csv(LEGACY_OUT_CSV, index=False)
     pd.DataFrame(term_rows).to_csv(TERM_MAP_CSV, index=False)
+    pd.DataFrame(audit_rows).to_csv(DATA_DIR / "trends_term_noise_audit.csv", index=False)
 
     print(f"Saved: {BUCKET_OUT_CSV}")
     print(f"Saved: {LEGACY_OUT_CSV}")

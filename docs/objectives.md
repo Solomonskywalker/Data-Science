@@ -15,7 +15,7 @@
 
 | Item                 | Detail                                                            |
 | -------------------- | ----------------------------------------------------------------- |
-| **Datasets**         | `trends_apple_ai_intelligence.csv`, `aapl_yfinance_2018_2025.csv` |
+| **Datasets**         | `trends_apple_ai_intelligence.csv`, `aapl_kaggle_2015_2025.csv` |
 | **Method**           | Cross-correlation analysis with time lags (1–12 months)           |
 | **Visual**           | Dual-axis line chart: search interest vs. closing price           |
 | **Expected finding** | Search spikes precede price movement by 1–3 months                |
@@ -30,7 +30,7 @@
 
 | Item                 | Detail                                                                         |
 | -------------------- | ------------------------------------------------------------------------------ |
-| **Datasets**         | `aapl_yfinance_2018_2025.csv`, `key_events_timeline.csv`                       |
+| **Datasets**         | `aapl_kaggle_2015_2025.csv`, `key_events_timeline.csv`                       |
 | **Method**           | Event study — compare AAPL returns 30/60/90 days before vs. after Jun 10, 2024 |
 | **Visual**           | Annotated price chart with event marker                                        |
 | **Expected finding** | Measurable % premium post-announcement vs. S&P 500 baseline                    |
@@ -45,7 +45,7 @@
 
 | Item                 | Detail                                                            |
 | -------------------- | ----------------------------------------------------------------- |
-| **Datasets**         | `trends_apple_ai_intelligence.csv`, `aapl_yfinance_2018_2025.csv` |
+| **Datasets**         | `trends_apple_ai_intelligence.csv`, `aapl_kaggle_2015_2025.csv` |
 | **Method**           | Rolling cross-correlation / lag analysis                          |
 | **Visual**           | Correlation bar chart across lag values 0–12 months               |
 | **Expected finding** | Peak correlation at lag = N months                                |
@@ -60,7 +60,7 @@
 
 | Item                 | Detail                                                          |
 | -------------------- | --------------------------------------------------------------- |
-| **Datasets**         | `apple_rd_spending.csv`, `aapl_yfinance_2018_2025.csv`          |
+| **Datasets**         | `apple_rd_spending.csv`, `aapl_kaggle_2015_2025.csv`          |
 | **Method**           | Annual correlation; overlay R&D spend with year-end stock price |
 | **Visual**           | Bar + line combo chart (R&D spend bars, stock price line)       |
 | **Expected finding** | R&D spending accelerates in 2022–2024 alongside price growth    |
@@ -75,7 +75,7 @@
 
 | Item                 | Detail                                                              |
 | -------------------- | ------------------------------------------------------------------- |
-| **Datasets**         | `apple_acquisitions_ai.csv`, `aapl_yfinance_2018_2025.csv`          |
+| **Datasets**         | `apple_acquisitions_ai.csv`, `aapl_kaggle_2015_2025.csv`          |
 | **Method**           | Event study — 30-day price window around each acquisition date      |
 | **Visual**           | Timeline chart with acquisition markers on price chart              |
 | **Expected finding** | Acquisitions cluster in 2018–2021 as Apple builds AI infrastructure |
@@ -90,7 +90,7 @@
 
 | Item                 | Detail                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------- |
-| **Datasets**         | `trends_apple_ai_intelligence.csv`, `trends_hardware_baseline.csv`, `aapl_yfinance_2018_2025.csv` |
+| **Datasets**         | `trends_apple_ai_intelligence.csv`, `trends_hardware_baseline.csv`, `aapl_kaggle_2015_2025.csv` |
 | **Method**           | Linear regression: two models — AI predictors vs. hardware predictors; compare R²                 |
 | **Visual**           | Scatter plots with regression lines; R² comparison table                                          |
 | **Expected finding** | AI searches gain more predictive power post-2022                                                  |
@@ -105,7 +105,7 @@
 
 | Item                 | Detail                                                                                 |
 | -------------------- | -------------------------------------------------------------------------------------- |
-| **Datasets**         | `trends_apple_ai_intelligence.csv`, `aapl_yfinance_2018_2025.csv`, `vix_2018_2025.csv` |
+| **Datasets**         | `trends_apple_ai_intelligence.csv`, `aapl_kaggle_2015_2025.csv`, `vix_2018_2025.csv` |
 | **Method**           | Rolling 30-day volatility (std of returns); correlate with search spikes               |
 | **Visual**           | Volatility chart with VIX overlay and search interest band                             |
 | **Expected finding** | Hype periods show elevated short-term volatility followed by trend confirmation        |
@@ -120,7 +120,7 @@
 
 | Item                 | Detail                                                                             |
 | -------------------- | ---------------------------------------------------------------------------------- |
-| **Datasets**         | `trends_apple_ai_intelligence.csv`, `aapl_yfinance_2018_2025.csv`                  |
+| **Datasets**         | `trends_apple_ai_intelligence.csv`, `aapl_kaggle_2015_2025.csv`                  |
 | **Method**           | Identify periods where search interest is high but returns are flat/negative       |
 | **Visual**           | Divergence chart — highlight gap zones between interest and price                  |
 | **Expected finding** | 2023 early months — high ChatGPT interest but Apple not yet delivering AI products |

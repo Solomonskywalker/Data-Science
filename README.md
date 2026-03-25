@@ -3,7 +3,7 @@
 **Course:** AIE505 — Data Science and Artificial Intelligence
 **Instructor:** Prof. Dr. Gülsüm AŞIKSOY
 **Group Members:**
-- Kudomo-Abasi Ekapenyong
+- Kudomo-Abasi Ekpo
 - Solomon (Skywalker)
 - Dovlet Rustemov
 
@@ -39,7 +39,7 @@ data-science/
 ├── notebooks/                   ← Jupyter notebooks (EDA, modelling)
 │   └── 01_eda.ipynb
 ├── datasets/                    ← all CSV data files
-│   ├── aapl_yfinance_2018_2025.csv
+│   ├── aapl_kaggle_2015_2025.csv
 │   ├── sp500_2018_2025.csv
 │   ├── nasdaq_2018_2025.csv
 │   ├── vix_2018_2025.csv

@@ -1,3 +1,4 @@
 model,features,r2,mae
-A,"ai_search_lag_1,ai_search_lag_2,ai_search_lag_3,ai_search_lag_6,ai_search_lag_12",-8539.256896167542,2.9656280047127446
-B,"hardware_search_lag_1,hardware_search_lag_2,hardware_search_lag_3",-0.2779231149987911,0.0549850292830486
+A_trends_only,"ai_search_lag_1,ai_search_lag_2,ai_search_lag_4,ai_search_lag_8,ai_search_lag_12",-0.3038448663119693,0.027827581479622387
+B_hardware_only,"hardware_search_lag_1,hardware_search_lag_2,hardware_search_lag_4",-0.009784075318578722,0.02315286611779999
+C_expanded,"ai_search_lag_1,ai_search_lag_2,ai_search_lag_4,ai_search_lag_8,ai_search_lag_12,news_sentiment_avg_tone,news_sentiment_event_count,total_revenue_quarterly,total_revenue_ttm,total_revenue_yoy_growth,services_revenue_quarterly,iphone_revenue_quarterly,dff,dgs2,dgs10,cpiaucsl,dtwexbgs,spy_weekly_return,xlk_weekly_return,eps_surprise,eps_surprise_pct,guidance_proxy,gross_margin_pct,services_revenue_growth",-68.19170165294261,0.2204054779742378
