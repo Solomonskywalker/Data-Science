@@ -10,7 +10,9 @@
 - Earnings surprise vs returns correlation: -0.029.
 - Earnings-week sentiment (guidance proxy): 0.128.
 - Gross margin vs returns correlation: -0.075.
-- Services revenue growth vs returns correlation: -0.040.
+- R&D spend vs returns correlation: -0.026.
+- AI acquisition count vs returns correlation: -0.009.
+- AI event count vs returns correlation: 0.116.
 - WWDC excess returns: 30d 22.85%, 60d 22.01%, 90d 5.82%.
 - WWDC event study windows computed: 3 windows.
 - Average acquisition CAR: 0.0313

@@ -10,6 +10,8 @@ chart_05_lag_correlation.png,yes,checked
 chart_11_volume.png,yes,checked
 chart_09_volatility_vix.png,yes,checked
 chart_06_event_study_bars.png,yes,checked
+chart_03_core_heatmap.png,yes,checked
+chart_17_ai_signals_overview.png,yes,checked
 chart_15_earnings_surprise.png,yes,checked
 chart_16_driver_ranking.png,yes,checked
 chart_08_regression_hardware.png,yes,checked

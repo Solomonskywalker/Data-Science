@@ -2,6 +2,7 @@
 import csv
 import json
 from pathlib import Path
+import re
 from datetime import datetime
 from io import StringIO
 import numpy as np
@@ -666,6 +667,113 @@ if "report_date" in rd.columns:
 
 save_csv(rd, CLEAN / "clean_rd.csv")
 
+# AI investment proxies (free sources only)
+investment_rows = []
+rd_rows = []
+acq_rows = []
+event_rows = []
+
+if "report_date" in rd.columns and "rd_spending_billions" in rd.columns:
+    for _, r in rd.iterrows():
+        if pd.isna(r["report_date"]) or pd.isna(r["rd_spending_billions"]):
+            continue
+        row = {
+            "date": r["report_date"],
+            "item": "Apple R&D Spend",
+            "category": "R&D",
+            "amount_usd": float(r["rd_spending_billions"]) * 1e9,
+            "amount_type": "reported",
+            "source": "Apple Annual Reports / Macrotrends",
+        }
+        investment_rows.append(row)
+        rd_rows.append(row)
+
+if "date" in acq.columns:
+    for _, r in acq.iterrows():
+        company = r["company"] if "company" in acq.columns else "AI Acquisition"
+        amt = r["value_usd"] if "value_usd" in acq.columns else np.nan
+        row = {
+            "date": r["date"],
+            "item": company,
+            "category": "AI Acquisition",
+            "amount_usd": amt,
+            "amount_type": "reported" if pd.notna(amt) else "NA",
+            "source": "Wikipedia (curated)",
+        }
+        investment_rows.append(row)
+        acq_rows.append(row)
+
+if {"date", "event", "category"}.issubset(events.columns):
+    ai_events = events[events["category"].str.lower().isin({"ai_event", "apple_ai"})]
+    for _, r in ai_events.iterrows():
+        row = {
+            "date": r["date"],
+            "item": r["event"],
+            "category": "AI Event",
+            "amount_usd": np.nan,
+            "amount_type": "NA",
+            "source": "Manual curation",
+        }
+        investment_rows.append(row)
+        event_rows.append(row)
+
+investment_df = pd.DataFrame(investment_rows).sort_values("date")
+save_csv(investment_df, DATASETS / "analysis" / "apple_ai_investment_proxies.csv")
+
+summary_rows = [
+    {
+        "category": "R&D",
+        "count": len(rd_rows),
+        "known_amount_usd": pd.Series([r["amount_usd"] for r in rd_rows]).sum(),
+        "unknown_amounts": 0,
+    },
+    {
+        "category": "AI Acquisition",
+        "count": len(acq_rows),
+        "known_amount_usd": pd.Series([r["amount_usd"] for r in acq_rows]).sum(),
+        "unknown_amounts": sum(1 for r in acq_rows if pd.isna(r["amount_usd"])),
+    },
+    {
+        "category": "AI Event",
+        "count": len(event_rows),
+        "known_amount_usd": 0,
+        "unknown_amounts": len(event_rows),
+    },
+]
+summary_df = pd.DataFrame(summary_rows)
+
+# Weekly features for master_weekly
+rd_weekly = pd.DataFrame(columns=["date", "rd_spend_usd"])
+if "report_date" in rd.columns and "rd_spending_billions" in rd.columns:
+    rd_weekly = (
+        rd[["report_date", "rd_spending_billions"]]
+        .dropna()
+        .rename(columns={"report_date": "date", "rd_spending_billions": "rd_spend_usd"})
+        .set_index("date")
+    )
+    rd_weekly["rd_spend_usd"] = rd_weekly["rd_spend_usd"] * 1e9
+    rd_weekly = rd_weekly.resample("W-FRI").ffill().reset_index()
+
+acq_weekly = pd.DataFrame(columns=["date", "ai_acquisition_count", "ai_acquisition_amount_usd"])
+if "date" in acq.columns:
+    acq_weekly = acq.copy()
+    acq_weekly = acq_weekly.set_index("date")
+    acq_weekly["ai_acquisition_count"] = 1
+    if "value_usd" in acq_weekly.columns:
+        acq_weekly["ai_acquisition_amount_usd"] = acq_weekly["value_usd"]
+    else:
+        acq_weekly["ai_acquisition_amount_usd"] = np.nan
+    acq_weekly = acq_weekly[["ai_acquisition_count", "ai_acquisition_amount_usd"]]
+    acq_weekly = acq_weekly.resample("W-FRI").sum().reset_index()
+
+ai_event_weekly = pd.DataFrame(columns=["date", "ai_event_count"])
+if {"date", "category"}.issubset(events.columns):
+    ai_event_weekly = events[events["category"].str.lower().isin({"ai_event", "apple_ai"})].copy()
+    if not ai_event_weekly.empty:
+        ai_event_weekly = ai_event_weekly.set_index("date")
+        ai_event_weekly["ai_event_count"] = 1
+        ai_event_weekly = ai_event_weekly[["ai_event_count"]].resample("W-FRI").sum().reset_index()
+
 # Fundamentals (quarterly)
 fundamentals = pd.read_csv(DATASETS / "apple_fundamentals_quarterly.csv")
 save_csv(fundamentals, CLEAN / "clean_fundamentals_stage1.csv")
@@ -923,6 +1031,12 @@ master_weekly = master_weekly.merge(earnings_w, on="date", how="left")
 master_weekly = master_weekly.merge(macro_weekly, on="date", how="left")
 master_weekly = master_weekly.merge(weekly_spy, on="date", how="left")
 master_weekly = master_weekly.merge(weekly_xlk, on="date", how="left")
+if not rd_weekly.empty:
+    master_weekly = master_weekly.merge(rd_weekly, on="date", how="left")
+if not acq_weekly.empty:
+    master_weekly = master_weekly.merge(acq_weekly, on="date", how="left")
+if not ai_event_weekly.empty:
+    master_weekly = master_weekly.merge(ai_event_weekly, on="date", how="left")
 
 save_csv(master_weekly, ANALYSIS / "master_weekly.csv")
 
@@ -1193,11 +1307,29 @@ if "ai_search_composite" in analysis_df.columns:
 for col in [
     "news_sentiment_avg_tone",
     "news_sentiment_event_count",
+    "rd_spend_usd",
+    "ai_acquisition_count",
+    "ai_acquisition_amount_usd",
+    "ai_event_count",
+    "ai_search_lag_1",
+    "ai_search_lag_2",
+    "ai_search_lag_4",
+    "ai_search_lag_8",
+    "ai_search_lag_12",
+    "ai_core_apple",
+    "assistant_ux",
+    "genai_competition",
+    "ai_hardware_surface",
+    "events_launch",
+    "investor_signal",
+    "developer_ecosystem",
+    "privacy_infra_ai",
     "total_revenue_quarterly",
-    "total_revenue_ttm",
-    "total_revenue_yoy_growth",
     "services_revenue_quarterly",
     "iphone_revenue_quarterly",
+    "gross_margin_pct",
+    "vix_weekly_avg",
+    "vix_weekly_change",
     "dff",
     "dgs2",
     "dgs10",
@@ -1205,11 +1337,11 @@ for col in [
     "dtwexbgs",
     "spy_weekly_return",
     "xlk_weekly_return",
+    "spy_volume",
+    "xlk_volume",
     "eps_surprise",
     "eps_surprise_pct",
     "guidance_proxy",
-    "gross_margin_pct",
-    "services_revenue_growth",
 ]:
     if col in analysis_df.columns:
         corr = analysis_df[[col, return_col]].corr().iloc[0, 1]
@@ -1235,7 +1367,9 @@ if comp_rows:
     eps_corr = get_corr("eps_surprise")
     guidance_corr = get_corr("guidance_proxy")
     gross_margin_corr = get_corr("gross_margin_pct")
-    services_growth_corr = get_corr("services_revenue_growth")
+    rd_spend_corr = get_corr("rd_spend_usd")
+    acq_count_corr = get_corr("ai_acquisition_count")
+    ai_event_corr = get_corr("ai_event_count")
 
     if xlk_corr is not None and spy_corr is not None:
         interpretation_lines.append(
@@ -1263,8 +1397,12 @@ if comp_rows:
         interpretation_lines.append(f"- Earnings-week sentiment (guidance proxy): {guidance_corr:.3f}.")
     if gross_margin_corr is not None:
         interpretation_lines.append(f"- Gross margin vs returns correlation: {gross_margin_corr:.3f}.")
-    if services_growth_corr is not None:
-        interpretation_lines.append(f"- Services revenue growth vs returns correlation: {services_growth_corr:.3f}.")
+    if rd_spend_corr is not None:
+        interpretation_lines.append(f"- R&D spend vs returns correlation: {rd_spend_corr:.3f}.")
+    if acq_count_corr is not None:
+        interpretation_lines.append(f"- AI acquisition count vs returns correlation: {acq_count_corr:.3f}.")
+    if ai_event_corr is not None:
+        interpretation_lines.append(f"- AI event count vs returns correlation: {ai_event_corr:.3f}.")
 
 # Driver ranking table
 if comp_rows:
@@ -1500,11 +1638,11 @@ from matplotlib.ticker import FuncFormatter, PercentFormatter
 plt.rcParams.update(
     {
         "figure.dpi": 200,
-        "axes.titlesize": 16,
-        "axes.labelsize": 14,
-        "xtick.labelsize": 12,
-        "ytick.labelsize": 12,
-        "legend.fontsize": 12,
+        "axes.titlesize": 14,
+        "axes.labelsize": 12,
+        "xtick.labelsize": 10,
+        "ytick.labelsize": 10,
+        "legend.fontsize": 10,
         "lines.linewidth": 2.2,
     }
 )
@@ -1512,6 +1650,17 @@ sns.set_theme(style="whitegrid", context="notebook", font="DejaVu Sans")
 
 def fmt_corr(x):
     return "n/a" if pd.isna(x) else f"{x:.2f}"
+
+def df_to_markdown(df: pd.DataFrame) -> str:
+    cols = list(df.columns)
+    lines = [
+        "| " + " | ".join(cols) + " |",
+        "| " + " | ".join(["---"] * len(cols)) + " |",
+    ]
+    for _, row in df.iterrows():
+        vals = [str(v) for v in row.tolist()]
+        lines.append("| " + " | ".join(vals) + " |")
+    return "\n".join(lines)
 
 # Chart 1: AAPL price + events
 plt.figure(figsize=(12, 5))
@@ -1543,7 +1692,7 @@ if "date" in events.columns and "event" in events.columns and "category" in even
             y_pos,
             label,
             rotation=90,
-            fontsize=10,
+            fontsize=11,
             color=color,
             va="top",
             bbox=dict(facecolor="white", edgecolor="none", alpha=0.7, pad=0.6),
@@ -1565,7 +1714,7 @@ if "event" in events.columns and "date" in events.columns:
                 xy=(dt, y_val),
                 xytext=(dt + pd.Timedelta(days=x_shift_days), y_val + master_daily["close"].max() * y_offset),
                 arrowprops=dict(arrowstyle="->", color=color, lw=1),
-                fontsize=11,
+                fontsize=12,
                 color=color,
                 ha="left",
                 bbox=dict(facecolor="white", edgecolor="none", alpha=0.7, pad=1.5),
@@ -1598,7 +1747,7 @@ if "category" in events.columns:
         frameon=False,
     )
 plt.tight_layout(rect=[0, 0.05, 1, 1])
-plt.savefig(ASSETS / "chart_01_aapl_price_events.png", dpi=200)
+plt.savefig(ASSETS / "chart_01_aapl_price_events.png", dpi=400)
 plt.close()
 
 # Chart 11: AAPL volume
@@ -1609,7 +1758,7 @@ plt.xlabel("Date")
 plt.ylabel("Volume (Millions)")
 plt.gca().yaxis.set_major_formatter(FuncFormatter(lambda x, pos: f"{x/1e6:.0f}M"))
 plt.tight_layout()
-plt.savefig(ASSETS / "chart_11_volume.png", dpi=200)
+plt.savefig(ASSETS / "chart_11_volume.png", dpi=400)
 plt.close()
 
 # Chart 12: Returns distribution
@@ -1621,24 +1770,120 @@ if "aapl_daily_return" in master_daily.columns:
     plt.gca().xaxis.set_major_formatter(PercentFormatter(1.0))
     plt.ylabel("Frequency")
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_12_returns_distribution.png", dpi=200)
+    plt.savefig(ASSETS / "chart_12_returns_distribution.png", dpi=400)
     plt.close()
+
+label_map_plain = {
+    return_col: "AAPL Weekly Return",
+    "ai_search_composite": "AI Search Composite",
+    "hardware_search_composite": "Hardware Search Composite",
+    "news_sentiment_avg_tone": "News Sentiment Avg Tone",
+    "news_sentiment_weekly_avg_tone": "News Sentiment (Weekly Avg Tone)",
+    "news_sentiment_event_count": "News Sentiment Event Count",
+    "rd_spend_usd": "R&D Spend USD",
+    "ai_acquisition_count": "AI Acquisition Count",
+    "ai_acquisition_amount_usd": "AI Acquisition Amount USD",
+    "ai_event_count": "AI Event Count",
+    "total_revenue_quarterly": "Total Revenue Quarterly",
+    "services_revenue_quarterly": "Services Revenue Quarterly",
+    "iphone_revenue_quarterly": "iPhone Revenue Quarterly",
+    "gross_margin_pct": "Gross Margin %",
+    "dff": "Fed Funds Rate DFF",
+    "dgs2": "2Y Treasury DGS2",
+    "dgs10": "10Y Treasury DGS10",
+    "cpiaucsl": "CPI CPIAUCSL",
+    "dtwexbgs": "US Dollar Index DTWEXBGS",
+    "spy_weekly_return": "SPY Weekly Return",
+    "xlk_weekly_return": "XLK Weekly Return",
+    "eps_surprise": "EPS Surprise",
+    "eps_surprise_pct": "EPS Surprise %",
+    "guidance_proxy": "Guidance Proxy",
+    "vix_weekly_avg": "VIX Index (Weekly Avg)",
+    "rolling_vol_30d": "30D Volatility",
+}
+
+label_map_heatmap = dict(label_map_plain)
+label_map_heatmap.update(
+    {
+        return_col: r"$\bf{AAPL\ Weekly\ Return}$",
+        "ai_search_composite": r"$\bf{AI\ Search\ Composite}$",
+        "news_sentiment_avg_tone": r"$\bf{News\ Sentiment\ Avg\ Tone}$",
+        "news_sentiment_event_count": r"$\bf{News\ Sentiment\ Event\ Count}$",
+    }
+)
+
+def pretty_label(raw_label):
+    if raw_label in label_map_plain:
+        return label_map_plain[raw_label]
+    return raw_label.replace("_", " ").title()
 
 # Chart 2: dual axis AI search vs AAPL close (weekly)
 if "ai_search_composite" in analysis_df.columns:
     fig, ax1 = plt.subplots(figsize=(12, 4))
     ai_series = analysis_df["z_ai_search"] if "z_ai_search" in analysis_df.columns else analysis_df["ai_search_composite"]
-    ax1.plot(analysis_df["date"], ai_series, color="#0071e3", label="AI Search (z)")
+    ax1.plot(analysis_df["date"], ai_series, color="#0071e3", label="AI Search (z-score)")
     ax1.set_ylabel("AI Search (z-score)")
     ax2 = ax1.twinx()
-    ax2.plot(analysis_df["date"], analysis_df["close"], color="#555555", label="AAPL Close")
-    ax2.set_ylabel("AAPL Close")
+    ax2.plot(analysis_df["date"], analysis_df["close"], color="#555555", label="AAPL Close (USD)")
+    ax2.set_ylabel("AAPL Close (USD)")
     lines, labels = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
     plt.title("AI Search vs AAPL Close (Weekly)")
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_02_dual_axis_search_price.png", dpi=200)
+    plt.savefig(ASSETS / "chart_02_dual_axis_search_price.png", dpi=400)
+    plt.close()
+
+# Chart 2b: AI signals overview (weekly, z-scored)
+ai_signal_cols = [
+    "ai_search_composite",
+    "apple_intelligence",
+    "apple_ai",
+    "chatgpt",
+    "siri_ai",
+    "news_sentiment_weekly_avg_tone",
+    "rd_spend_usd",
+    "ai_acquisition_count",
+    "ai_acquisition_amount_usd",
+    "ai_event_count",
+]
+ai_signal_cols = [c for c in ai_signal_cols if c in analysis_df.columns]
+if ai_signal_cols:
+    def zscore(series):
+        std = series.std()
+        if std == 0 or pd.isna(std):
+            return series * 0
+        return (series - series.mean()) / std
+
+    composite_cols = [
+        c
+        for c in [
+            "ai_search_composite",
+            "news_sentiment_weekly_avg_tone",
+            "rd_spend_usd",
+            "ai_acquisition_count",
+        ]
+        if c in analysis_df.columns
+    ]
+
+    plt.figure(figsize=(10, 6))
+    if composite_cols:
+        composite_df = pd.DataFrame(
+            {col: zscore(analysis_df[col]) for col in composite_cols},
+            index=analysis_df.index,
+        )
+        ai_composite = composite_df.mean(axis=1)
+        ai_composite = ai_composite.rolling(4, min_periods=1).mean()
+        plt.plot(analysis_df["date"], ai_composite, label="AI Composite (Z-Score)")
+    if return_col in analysis_df.columns:
+        aapl_series = zscore(analysis_df[return_col]).rolling(4, min_periods=1).mean()
+        plt.plot(analysis_df["date"], aapl_series, label="AAPL Weekly Return (Z-Score)")
+    plt.title("AI Signals Overview (Weekly, Z-Scored)")
+    plt.xlabel("Date")
+    plt.ylabel("Z-Score (4W MA)")
+    plt.legend(loc="upper left", frameon=True)
+    plt.tight_layout()
+    plt.savefig(ASSETS / "chart_17_ai_signals_overview.png", dpi=400)
     plt.close()
 
 # Chart 3: correlation heatmap
@@ -1648,53 +1893,103 @@ corr_cols = [
         return_col,
         "ai_search_composite",
         "hardware_search_composite",
-        "vix_weekly_avg",
         "news_sentiment_avg_tone",
+        "news_sentiment_event_count",
+        "rd_spend_usd",
+        "ai_acquisition_count",
+        "ai_acquisition_amount_usd",
+        "ai_event_count",
         "total_revenue_quarterly",
+        "services_revenue_quarterly",
+        "iphone_revenue_quarterly",
+        "gross_margin_pct",
         "dff",
+        "dgs2",
         "dgs10",
+        "cpiaucsl",
         "dtwexbgs",
+        "spy_weekly_return",
+        "xlk_weekly_return",
+        "eps_surprise",
+        "eps_surprise_pct",
+        "guidance_proxy",
     ]
     if c in analysis_df.columns
 ]
 if len(corr_cols) >= 2:
-    plt.figure(figsize=(8, 6))
+    plt.figure(figsize=(10, 8))
+    corr_df = analysis_df[corr_cols].corr()
+    corr_df = corr_df.rename(index=label_map_heatmap, columns=label_map_heatmap)
     sns.heatmap(
-        analysis_df[corr_cols].corr(),
-        annot=True,
-        fmt=".2f",
+        corr_df,
+        annot=False,
         cmap="coolwarm",
-        annot_kws={"size": 8},
+        linewidths=0.5,
+        linecolor="#cccccc",
     )
     plt.xticks(rotation=45, ha="right")
     plt.yticks(rotation=0)
     plt.title("Correlation Heatmap")
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_03_correlation_heatmap.png", dpi=200)
+    plt.savefig(ASSETS / "chart_03_correlation_heatmap.png", dpi=600)
+    plt.close()
+
+# Chart 3b: concise correlation heatmap (core signals)
+corr_cols_core = [
+    c
+    for c in [
+        return_col,
+        "spy_weekly_return",
+        "xlk_weekly_return",
+        "ai_search_composite",
+        "news_sentiment_avg_tone",
+        "dgs10",
+        "dtwexbgs",
+    ]
+    if c in analysis_df.columns
+]
+if len(corr_cols_core) >= 2:
+    plt.figure(figsize=(7, 6))
+    corr_df_core = analysis_df[corr_cols_core].corr()
+    corr_df_core = corr_df_core.rename(index=label_map_heatmap, columns=label_map_heatmap)
+    sns.heatmap(
+        corr_df_core,
+        annot=True,
+        fmt=".2f",
+        cmap="coolwarm",
+        linewidths=0.5,
+        linecolor="#cccccc",
+        annot_kws={"size": 7},
+    )
+    plt.xticks(rotation=45, ha="right")
+    plt.yticks(rotation=0)
+    plt.title("Correlation Heatmap (Core Signals)")
+    plt.tight_layout()
+    plt.savefig(ASSETS / "chart_03_core_heatmap.png", dpi=600)
     plt.close()
 
 # Chart 4: R&D vs year-end price
 if "rd_spending_billions" in rd.columns:
     fig, ax1 = plt.subplots(figsize=(8, 4))
-    ax1.bar(rd["fiscal_year"], rd["rd_spending_billions"], color="#0071e3", label="R&D Spend ($B)")
-    ax1.set_ylabel("R&D Spend ($B)")
+    ax1.bar(rd["fiscal_year"], rd["rd_spending_billions"], color="#0071e3", label="R&D Spend (USD B)")
+    ax1.set_ylabel("R&D Spend (USD B)")
     ax2 = ax1.twinx()
     ax2.plot(
         year_end["year"],
         year_end["year_end_close"],
         color="#111111",
-        label="Year-End Close",
+        label="Year-End AAPL Close (USD)",
         linewidth=2.6,
         marker="o",
         markersize=4,
     )
-    ax2.set_ylabel("Year-End Close")
+    ax2.set_ylabel("Year-End AAPL Close (USD)")
     lines, labels = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
     plt.title("R&D Spend vs Year-End AAPL Close")
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_04_rd_spend_stock.png", dpi=200)
+    plt.savefig(ASSETS / "chart_04_rd_spend_stock.png", dpi=400)
     plt.close()
 
 # Chart 5: lag correlation
@@ -1708,7 +2003,7 @@ if (ANALYSIS / "lag_correlation_table.csv").exists():
     for x, y in zip(lags["lag"], lags["correlation"]):
         plt.text(x, y, f"{y:.2f}", ha="center", va="bottom" if y >= 0 else "top", fontsize=9)
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_05_lag_correlation.png", dpi=200)
+    plt.savefig(ASSETS / "chart_05_lag_correlation.png", dpi=400)
     plt.close()
 
 # Chart 6: event study bars
@@ -1733,7 +2028,7 @@ if (ANALYSIS / "wwdc_excess_return_table.csv").exists():
         bbox=dict(facecolor="white", edgecolor="none", alpha=0.6, pad=0.6),
     )
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_06_event_study_bars.png", dpi=200)
+    plt.savefig(ASSETS / "chart_06_event_study_bars.png", dpi=400)
     plt.close()
 
 # Chart 7/8: regression scatter (weekly)
@@ -1742,21 +2037,21 @@ if model_rows:
         plt.figure(figsize=(6, 4))
         sns.regplot(x=analysis_df["ai_search_composite"], y=analysis_df[return_col], scatter_kws={"s": 20})
         corr = analysis_df[["ai_search_composite", return_col]].corr().iloc[0, 1]
-        plt.title(f"AI Search vs AAPL Return (corr={fmt_corr(corr)})")
-        plt.xlabel("AI Search Composite")
-        plt.ylabel("Weekly Return")
+        plt.title(f"{pretty_label('ai_search_composite')} vs {pretty_label(return_col)} (corr={fmt_corr(corr)})")
+        plt.xlabel(pretty_label("ai_search_composite"))
+        plt.ylabel(pretty_label(return_col))
         plt.tight_layout()
-        plt.savefig(ASSETS / "chart_07_regression_ai.png", dpi=200)
+        plt.savefig(ASSETS / "chart_07_regression_ai.png", dpi=400)
         plt.close()
     if "hardware_search_composite" in analysis_df.columns:
         plt.figure(figsize=(6, 4))
         sns.regplot(x=analysis_df["hardware_search_composite"], y=analysis_df[return_col], scatter_kws={"s": 20})
         corr = analysis_df[["hardware_search_composite", return_col]].corr().iloc[0, 1]
-        plt.title(f"Hardware Search vs AAPL Return (corr={fmt_corr(corr)})")
-        plt.xlabel("Hardware Search Composite")
-        plt.ylabel("Weekly Return")
+        plt.title(f"{pretty_label('hardware_search_composite')} vs {pretty_label(return_col)} (corr={fmt_corr(corr)})")
+        plt.xlabel(pretty_label("hardware_search_composite"))
+        plt.ylabel(pretty_label(return_col))
         plt.tight_layout()
-        plt.savefig(ASSETS / "chart_08_regression_hardware.png", dpi=200)
+        plt.savefig(ASSETS / "chart_08_regression_hardware.png", dpi=400)
         plt.close()
 
 # Chart 9: volatility + AI search + VIX (dual-axis)
@@ -1764,19 +2059,19 @@ if "rolling_vol_30d" in master_daily.columns and "ai_search_composite" in analys
     vol_weekly = master_daily.set_index("date")["rolling_vol_30d"].resample("W-FRI").mean().reset_index()
     df = vol_weekly.merge(analysis_df[["date", "ai_search_composite", "vix_weekly_avg", "z_ai_search"]], on="date", how="left")
     fig, ax1 = plt.subplots(figsize=(12, 4))
-    ax1.plot(df["date"], df["rolling_vol_30d"], label="30D Vol", color="#555555")
-    ax1.set_ylabel("30D Volatility")
+    ax1.plot(df["date"], df["rolling_vol_30d"], label=pretty_label("rolling_vol_30d"), color="#555555")
+    ax1.set_ylabel(pretty_label("rolling_vol_30d"))
     ax2 = ax1.twinx()
     ai_series = df["z_ai_search"] if "z_ai_search" in df.columns else df["ai_search_composite"]
-    ax2.plot(df["date"], ai_series, label="AI Search (z)", color="#0071e3", alpha=0.9)
-    ax2.plot(df["date"], df["vix_weekly_avg"], label="VIX", color="#ff9500", alpha=0.85)
-    ax2.set_ylabel("AI Search (z) / VIX")
+    ax2.plot(df["date"], ai_series, label="AI Search (z-score)", color="#0071e3", alpha=0.9)
+    ax2.plot(df["date"], df["vix_weekly_avg"], label=pretty_label("vix_weekly_avg"), color="#ff9500", alpha=0.85)
+    ax2.set_ylabel("AI Search (z-score) / VIX")
     lines, labels = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
-    plt.title("Volatility, AI Search, VIX")
+    plt.title("Volatility, AI Search, and VIX")
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_09_volatility_vix.png", dpi=200)
+    plt.savefig(ASSETS / "chart_09_volatility_vix.png", dpi=400)
     plt.close()
 
 # Chart 10: divergence zones
@@ -1813,7 +2108,7 @@ if "divergence_flag" in analysis_df.columns:
     plt.axhline(0, color="#999999", linewidth=0.8)
     plt.title("Divergence Weeks")
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_10_divergence_zones.png", dpi=200)
+    plt.savefig(ASSETS / "chart_10_divergence_zones.png", dpi=400)
     plt.close()
 
 # Chart 13: sentiment vs returns
@@ -1822,33 +2117,33 @@ if "news_sentiment_avg_tone" in analysis_df.columns:
     sentiment_series = analysis_df["news_sentiment_avg_tone"].copy()
     if sentiment_series.std() not in [0, np.nan]:
         sentiment_series = (sentiment_series - sentiment_series.mean()) / sentiment_series.std()
-    ax1.plot(analysis_df["date"], sentiment_series, color="#34c759", label="Sentiment (z)")
+    ax1.plot(analysis_df["date"], sentiment_series, color="#34c759", label="News Sentiment (z-score)")
     ax1.set_ylabel("News Sentiment (z-score)")
     ax2 = ax1.twinx()
-    ax2.plot(analysis_df["date"], analysis_df[return_col], color="#999999", alpha=0.4, linewidth=1.2, label="Weekly Return")
-    ax2.set_ylabel("AAPL Weekly Return")
+    ax2.plot(analysis_df["date"], analysis_df[return_col], color="#999999", alpha=0.4, linewidth=1.2, label=pretty_label(return_col))
+    ax2.set_ylabel(pretty_label(return_col))
     lines, labels = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
     plt.title("Apple + AI News Sentiment vs AAPL Returns (Weekly)")
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_13_sentiment_vs_returns.png", dpi=200)
+    plt.savefig(ASSETS / "chart_13_sentiment_vs_returns.png", dpi=400)
     plt.close()
 
 # Chart 14: fundamentals vs returns (quarterly revenue)
 if "total_revenue_quarterly" in analysis_df.columns:
     fig, ax1 = plt.subplots(figsize=(10, 4))
-    ax1.plot(analysis_df["date"], analysis_df["total_revenue_quarterly"], color="#ff9500", label="Quarterly Revenue ($B)")
+    ax1.plot(analysis_df["date"], analysis_df["total_revenue_quarterly"], color="#ff9500", label="Quarterly Revenue (USD B)")
     ax1.set_ylabel("Quarterly Revenue (USD B)")
     ax2 = ax1.twinx()
-    ax2.plot(analysis_df["date"], analysis_df["close"], color="#555555", label="AAPL Close")
-    ax2.set_ylabel("AAPL Close")
+    ax2.plot(analysis_df["date"], analysis_df["close"], color="#555555", label="AAPL Close (USD)")
+    ax2.set_ylabel("AAPL Close (USD)")
     lines, labels = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
     ax2.legend(lines + lines2, labels + labels2, loc="upper left", frameon=True)
     plt.title("Quarterly Revenue vs AAPL Close (Weekly)")
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_14_fundamentals_vs_returns.png", dpi=200)
+    plt.savefig(ASSETS / "chart_14_fundamentals_vs_returns.png", dpi=400)
     plt.close()
 
 # Chart 15: earnings surprise vs returns
@@ -1858,28 +2153,37 @@ if "eps_surprise" in analysis_df.columns:
         plt.figure(figsize=(6, 4))
         sns.regplot(x=df_eps["eps_surprise"], y=df_eps[return_col], scatter_kws={"s": 25})
         corr = df_eps[["eps_surprise", return_col]].corr().iloc[0, 1]
-        plt.title(f"Earnings Surprise vs Weekly Return (corr={fmt_corr(corr)})")
-        plt.xlabel("EPS Surprise")
-        plt.ylabel("Weekly Return")
+        plt.title(f"Earnings Surprise vs {pretty_label(return_col)} (corr={fmt_corr(corr)})")
+        plt.xlabel(pretty_label("eps_surprise"))
+        plt.ylabel(pretty_label(return_col))
         plt.tight_layout()
-        plt.savefig(ASSETS / "chart_15_earnings_surprise.png", dpi=200)
+        plt.savefig(ASSETS / "chart_15_earnings_surprise.png", dpi=400)
         plt.close()
 
 # Chart 16: driver ranking
 if (ANALYSIS / "driver_ranking_table.csv").exists():
     drivers = pd.read_csv(ANALYSIS / "driver_ranking_table.csv").dropna()
     drivers["abs_correlation"] = drivers["correlation"].abs()
-    drivers = drivers.sort_values("abs_correlation", ascending=False).head(8)
-    drivers["label"] = drivers["feature"].str.replace("_", " ")
-    plt.figure(figsize=(9, 5))
+    drivers = drivers.sort_values("abs_correlation", ascending=False).head(12)
+    drivers["label"] = drivers["feature"].map(label_map_plain).fillna(
+        drivers["feature"].str.replace("_", " ").str.title()
+    )
+    plt.figure(figsize=(9, 6))
     plt.barh(drivers["label"], drivers["correlation"], color="#0071e3")
     plt.axvline(0, color="#999999", linewidth=0.8)
     for i, (val) in enumerate(drivers["correlation"]):
-        plt.text(val + (0.01 if val >= 0 else -0.01), i, f"{val:.2f}", va="center", ha="left" if val >= 0 else "right")
+        plt.text(
+            val + (0.01 if val >= 0 else -0.01),
+            i,
+            f"{val:.2f}",
+            va="center",
+            ha="left" if val >= 0 else "right",
+            fontsize=9,
+        )
     plt.title("Top Driver Correlations (Weekly)")
     plt.xlabel("Correlation with Weekly Return")
     plt.tight_layout()
-    plt.savefig(ASSETS / "chart_16_driver_ranking.png", dpi=200)
+    plt.savefig(ASSETS / "chart_16_driver_ranking.png", dpi=600)
     plt.close()
 
 # Chart review checklist
@@ -1952,23 +2256,28 @@ outline = [
     "Slide 01 - Title",
     "Slide 02 - Objective",
     "Slide 03 - Dataset overview",
-    "Slide 04 - Data understanding",
-    "Slide 05 - Data cleaning",
-    "Slide 06 - AAPL price + events",
-    "Slide 07 - AI signals vs AAPL (context)",
-    "Slide 08 - Correlation heatmap",
-    "Slide 09 - R&D vs price",
-    "Slide 10 - Key insights",
-    "Slide 11 - Model comparison",
-    "Slide 12 - Conclusion",
-    "Slide 13 - References",
-    "Slide 14 - Sentiment vs returns",
-    "Slide 15 - Fundamentals vs returns",
-    "Slide 16 - Earnings surprise vs returns",
-    "Slide 17 - Employees context",
-    "Slide 18 - Driver ranking",
+    "Slide 04 - AI investment proxies",
+    "Slide 05 - Data understanding",
+    "Slide 06 - Data cleaning",
+    "Slide 07 - AAPL price + events",
+    "Slide 08 - AI signals vs AAPL (context)",
+    "Slide 09 - AI signals (detailed)",
+    "Slide 10 - Correlation heatmap",
+    "Slide 11 - Core correlation heatmap",
+    "Slide 12 - R&D vs price",
+    "Slide 13 - Key insights",
+    "Slide 14 - Model comparison",
+    "Slide 15 - Conclusion",
+    "Slide 16 - References",
+    "Slide 17 - Sentiment vs returns",
+    "Slide 18 - Fundamentals vs returns",
+    "Slide 19 - Earnings surprise vs returns",
+    "Slide 20 - Employees context",
+    "Slide 21 - Driver ranking",
 ]
-(SLIDES / "slide_outline.md").write_text("\n".join(outline))
+outline_lines = ["# Slide Outline"]
+outline_lines += [f"{i}. {title}" for i, title in enumerate(outline, start=1)]
+(SLIDES / "slide_outline.md").write_text("\n".join(outline_lines))
 
 # Slides
 key_insights = []
@@ -1981,41 +2290,69 @@ if comp_rows:
     spy_corr = get_corr("spy_weekly_return")
     ai_corr = get_corr("ai_search_composite")
     guidance_corr = get_corr("guidance_proxy")
+    rd_spend_corr = get_corr("rd_spend_usd")
+    acq_count_corr = get_corr("ai_acquisition_count")
+    ai_event_corr = get_corr("ai_event_count")
     if xlk_corr is not None and spy_corr is not None:
-        key_insights.append(f"Strongest weekly drivers: xlk_weekly_return {xlk_corr:.3f}, spy_weekly_return {spy_corr:.3f}.")
+        key_insights.append(
+            "Strongest weekly drivers: Apple moves most with the tech sector (XLK) and the overall market (S&P 500). "
+            f"Correlations: XLK {xlk_corr:.3f}, SPY {spy_corr:.3f}."
+        )
     if ai_corr is not None:
-        key_insights.append(f"AI interest is weak: AI search vs returns correlation {ai_corr:.3f} (near zero).")
+        key_insights.append(
+            f"AI search interest is weak: correlation with weekly Apple returns is {ai_corr:.3f} (near zero)."
+        )
     if guidance_corr is not None:
-        key_insights.append(f"Earnings-week sentiment (guidance proxy): correlation {guidance_corr:.3f}.")
+        key_insights.append(
+            f"Earnings-week sentiment (a proxy for guidance tone) has a small positive link: {guidance_corr:.3f}."
+        )
+    if rd_spend_corr is not None:
+        key_insights.append(f"R&D spend vs weekly returns correlation: {rd_spend_corr:.3f}.")
+    if acq_count_corr is not None:
+        key_insights.append(f"AI acquisition count vs weekly returns correlation: {acq_count_corr:.3f}.")
+    if ai_event_corr is not None:
+        key_insights.append(f"AI event count vs weekly returns correlation: {ai_event_corr:.3f}.")
 if rows:
     w30 = next((r for r in rows if r["window_days"] == 30), None)
     w60 = next((r for r in rows if r["window_days"] == 60), None)
     w90 = next((r for r in rows if r["window_days"] == 90), None)
     if w30 and w60 and w90:
         key_insights.append(
-            f"Event study highlight (WWDC): excess returns {w30['excess_return']*100:.2f}% (30d), "
-            f"{w60['excess_return']*100:.2f}% (60d), {w90['excess_return']*100:.2f}% (90d)."
+            "Event study highlight (WWDC announcement): Apple outperformed the S&P 500 by "
+            f"{w30['excess_return']*100:.2f}% over 30 days, "
+            f"{w60['excess_return']*100:.2f}% over 60 days, and "
+            f"{w90['excess_return']*100:.2f}% over 90 days."
         )
 if (ANALYSIS / "rd_correlation_output.csv").exists():
     key_insights.append(
-        f"R&D vs year-end close correlation: {pd.read_csv(ANALYSIS / 'rd_correlation_output.csv').iloc[0,0]:.3f}."
+        "R&D spending rises with year‑end stock price over time "
+        f"(correlation {pd.read_csv(ANALYSIS / 'rd_correlation_output.csv').iloc[0,0]:.3f})."
     )
 
 cleaning_table = pd.DataFrame(
     [
-        {"issue": "Kaggle Excel format", "dataset": "AAPL", "fix": "standardize columns + convert to CSV"},
-        {"issue": "Noisy Trends terms", "dataset": "Trends", "fix": "noise filter + 3-month rolling smoothing"},
-        {"issue": "Monthly/quarterly vs weekly mismatch", "dataset": "Trends/Fundamentals", "fix": "forward-fill to weekly"},
-        {"issue": "Missing values", "dataset": "Sentiment/Fundamentals", "fix": "zero-fill sentiment gaps; forward-fill fundamentals"},
-        {"issue": "Undisclosed acquisition values", "dataset": "Acquisitions", "fix": "set NaN"},
+        {"issue": "Kaggle Excel format", "dataset": "AAPL", "fix": "Standardize columns and convert to CSV."},
+        {"issue": "Noisy Trends terms", "dataset": "Trends", "fix": "Noise filter plus 3-month rolling smoothing."},
+        {"issue": "Monthly/quarterly vs weekly mismatch", "dataset": "Trends/Fundamentals", "fix": "Forward-fill to weekly."},
+        {"issue": "Missing values", "dataset": "Sentiment/Fundamentals", "fix": "Zero-fill sentiment gaps; forward-fill fundamentals."},
+        {"issue": "Undisclosed acquisition values", "dataset": "Acquisitions", "fix": "Set to NaN."},
     ]
 )
 
 (SLIDES / "slide_01_title.md").write_text(
-    "AI Signals in Context: How AI, Markets, and Fundamentals Relate to AAPL"
+    "# AI Signals in Context\n"
+    "## How AI, Markets, and Fundamentals Relate to AAPL\n\n"
+    "| Name | Student ID | Department |\n"
+    "| --- | --- | --- |\n"
+    "| Kudomo-Abasi Ekpo | TBD-001 | TBD |\n"
+    "| Solomon (Skywalker) | TBD-002 | TBD |\n"
+    "| Dovlet Rustemov | TBD-003 | TBD |\n"
 )
 (SLIDES / "slide_02_objective.md").write_text(
-    "Objective: assess whether AI search interest adds explanatory power for AAPL returns alongside market/sector, macro, sentiment, and fundamentals (Kaggle AAPL prices as primary dataset)."
+    "# Objective\n"
+    "- Main question: Does AI search interest help explain AAPL weekly returns beyond market, sector, macro, sentiment, and fundamentals?\n"
+    "- Objective: See if AI interest and investment proxies (R&D spend, AI acquisitions, AI events) add value compared with traditional drivers.\n"
+    "- Objective: Turn the key patterns and event effects into clear takeaways.\n"
 )
 def dataset_shape_for_slide(fname: str):
     path = DATASETS / fname
@@ -2038,27 +2375,183 @@ for fname in source_register_slide["file"]:
 source_register_slide["rows"] = rows_vals
 source_register_slide["columns"] = cols_vals
 
+# Add AI investment proxies dataset row to slide 03
+inv_row = pd.DataFrame(
+    [
+        {
+            "file": "apple_ai_investment_proxies.csv",
+            "source": "Apple Annual Reports / Macrotrends + Wikipedia + Manual",
+            "time_range": "2015-09-30 to 2026-01-29",
+            "frequency": "mixed (annual + event)",
+            "citation": "Apple reports / Wikipedia / manual",
+            "role": "AI investment proxies",
+            "rows": len(pd.read_csv(DATASETS / "analysis" / "apple_ai_investment_proxies.csv")),
+            "columns": 6,
+        }
+    ]
+)
+source_register_slide = pd.concat([source_register_slide, inv_row], ignore_index=True)
+
 slide_03_lines = [
-    "Problem type: time-series regression (weekly AAPL returns).",
-    "AI search is one of multiple signal families (market/sector, macro, sentiment, fundamentals).",
+    "# Dataset Overview",
+    "- Why this dataset: Kaggle AAPL prices give a long, clean daily price history that matches public AI interest data.",
+    "- Problem type: time-series regression on weekly AAPL returns.",
+    "- AI search is one of multiple signal families: market/sector, macro, sentiment, fundamentals.",
     "",
-    df_to_csv_text(source_register_slide),
+    df_to_markdown(source_register_slide),
 ]
 (SLIDES / "slide_03_dataset_overview.md").write_text("\n".join(slide_03_lines))
-(SLIDES / "slide_04_data_understanding.md").write_text(
-    "Data understanding (feature overview):\n"
-    "- Numerical: prices, returns, volatility, macro rates, sentiment scores.\n"
-    "- Counts/volume: trading volume, sentiment event count.\n"
-    "- Categorical flags: events, earnings-week, divergence.\n"
-    "- Datetime: daily inputs aligned to weekly features.\n"
-    "Full feature dictionary: datasets/data_dictionary.csv."
+
+(SLIDES / "slide_04_ai_investment_proxies.md").write_text(
+    "# AI Investment Proxies (Free Sources)\n"
+    "- Combines Apple R&D spend, AI-related acquisitions, and major AI launch events.\n"
+    "- Amounts are reported when available; missing values remain NA (free sources only).\n"
+    "- Integrated into the master weekly dataset as: `rd_spend_usd`, `ai_acquisition_count`, `ai_acquisition_amount_usd`, `ai_event_count`.\n\n"
+    "## Summary\n"
+    f"{df_to_markdown(summary_df)}\n\n"
+    "## Dataset File\n"
+    "- `datasets/analysis/apple_ai_investment_proxies.csv`\n"
 )
-(SLIDES / "slide_05_data_cleaning.md").write_text(df_to_csv_text(cleaning_table))
-(SLIDES / "slide_06_eda_chart1.md").write_text(str(ASSETS / "chart_01_aapl_price_events.png"))
-(SLIDES / "slide_07_eda_chart2.md").write_text(str(ASSETS / "chart_02_dual_axis_search_price.png"))
-(SLIDES / "slide_08_eda_chart3.md").write_text(str(ASSETS / "chart_03_correlation_heatmap.png"))
-(SLIDES / "slide_09_eda_chart4.md").write_text(str(ASSETS / "chart_04_rd_spend_stock.png"))
-(SLIDES / "slide_10_key_insights.md").write_text("\n".join([f"- {k}" for k in key_insights]))
+
+aapl_df = pd.read_csv(DATASETS / "aapl_kaggle_2015_2025.csv")
+aapl_min = aapl_df["date"].min()
+aapl_max = aapl_df["date"].max()
+aapl_rows = len(aapl_df)
+aapl_columns = pd.DataFrame(
+    [
+        {"column": "date", "type": "date", "meaning": "Trading date (daily)"},
+        {"column": "open", "type": "numeric", "meaning": "Opening price"},
+        {"column": "high", "type": "numeric", "meaning": "Daily high price"},
+        {"column": "low", "type": "numeric", "meaning": "Daily low price"},
+        {"column": "close", "type": "numeric", "meaning": "Closing price"},
+        {"column": "volume", "type": "integer", "meaning": "Shares traded"},
+    ]
+)
+aapl_sample = aapl_df.head(4)[["date", "open", "high", "low", "close", "volume"]]
+master_weekly_df = pd.read_csv(ANALYSIS / "master_weekly.csv")
+mw_min = master_weekly_df["date"].min()
+mw_max = master_weekly_df["date"].max()
+mw_rows = len(master_weekly_df)
+mw_cols = len(master_weekly_df.columns)
+mw_columns_display = [
+    "date",
+    "close",
+    "volume",
+    "aapl_weekly_return",
+    "sp500_weekly_return",
+    "nasdaq_weekly_return",
+    "vix_weekly_avg",
+    "spy_weekly_return",
+    "xlk_weekly_return",
+    "...",
+    "apple_intelligence",
+    "apple_ai",
+    "siri_ai",
+    "chatgpt",
+    "hardware_baseline",
+    "consumer_activity",
+    "...",
+    "news_sentiment_avg_tone",
+    "news_sentiment_event_count",
+    "news_sentiment_weekly_avg_tone",
+    "news_sentiment_weekly_event_count",
+    "...",
+    "rd_spend_usd",
+    "ai_acquisition_count",
+    "ai_acquisition_amount_usd",
+    "ai_event_count",
+    "...",
+    "total_revenue_quarterly",
+    "services_revenue_quarterly",
+    "iphone_revenue_quarterly",
+    "gross_profit_quarterly",
+    "total_revenue_ttm",
+    "total_revenue_yoy_growth",
+    "...",
+    "eps_actual",
+    "eps_estimate",
+    "eps_surprise",
+    "eps_surprise_pct",
+    "...",
+    "dff",
+    "dgs2",
+    "dgs10",
+    "cpiaucsl",
+    "dtwexbgs",
+]
+mw_columns = pd.DataFrame({"column": mw_columns_display})
+
+(SLIDES / "slide_05_data_understanding.md").write_text(
+    "# Data Understanding\n"
+    "- Numerical: prices, returns, volatility, macro rates, sentiment scores.\n"
+    "- Counts and volume: trading volume, sentiment event count.\n"
+    "- Categorical flags: events, earnings-week, divergence.\n"
+    "- AI investment proxies in master weekly: `rd_spend_usd`, `ai_acquisition_count`, `ai_acquisition_amount_usd`, `ai_event_count`.\n"
+    "- Datetime: daily inputs aligned to weekly features.\n"
+    "- Full feature dictionary: `datasets/data_dictionary.csv`.\n\n"
+    "## Primary Dataset (AAPL) — Key Columns\n"
+    f"{df_to_markdown(aapl_columns)}\n\n"
+    f"- Coverage: {aapl_min} to {aapl_max} ({aapl_rows} rows).\n\n"
+    "## Sample Rows (First 4)\n"
+    f"{df_to_markdown(aapl_sample)}\n\n"
+    "## Master Weekly Dataset (Merged Features)\n"
+    "- Weekly merged dataset used for correlations, driver ranking, and models.\n"
+    f"- Coverage: {mw_min} to {mw_max} ({mw_rows} rows, {mw_cols} columns).\n\n"
+    f"{df_to_markdown(mw_columns)}\n"
+)
+(SLIDES / "slide_06_data_cleaning.md").write_text(
+    "# Data Cleaning\n" + df_to_markdown(cleaning_table)
+)
+(SLIDES / "slide_07_eda_chart1.md").write_text(
+    "# AAPL Price and Events\n\n"
+    "![AAPL price with key events](../assets/charts/chart_01_aapl_price_events.png)\n\n"
+    "- AAPL price trend with key Apple and macro events marked.\n"
+    "- Links announcements and shocks to changes in price momentum and volatility.\n"
+)
+(SLIDES / "slide_08_eda_chart2.md").write_text(
+    "# AI Search Interest vs AAPL Price\n\n"
+    "![AI search interest vs AAPL price](../assets/charts/chart_02_dual_axis_search_price.png)\n\n"
+    "- AI search interest plotted against AAPL price.\n"
+    "- Lines move independently most of the time, indicating weak co-movement.\n"
+)
+(SLIDES / "slide_09_ai_signals_detail.md").write_text(
+    "# AI Signals (Detailed)\n\n"
+    "![AI signals overview](../assets/charts/chart_17_ai_signals_overview.png)\n\n"
+    "- Multiple AI-related signals shown together after z-scoring for comparability.\n"
+    "- Lines are smoothed with a 4-week moving average to reduce noise.\n"
+)
+(SLIDES / "slide_10_eda_chart3.md").write_text(
+    "# Correlation Heatmap\n\n"
+    "![Correlation heatmap](../assets/charts/chart_03_correlation_heatmap.png)\n\n"
+    "- Shows relationships among signals and weekly returns.\n"
+    "- Strongest relationships appear among market and sector factors; AI signals are weak.\n"
+)
+(SLIDES / "slide_11_core_heatmap.md").write_text(
+    "# Correlation Heatmap (Core Signals)\n\n"
+    "![Core correlation heatmap](../assets/charts/chart_03_core_heatmap.png)\n\n"
+    "- Concise view of the main signals used in the analysis.\n"
+    "- Highlights market, AI interest, sentiment, and macro relationships.\n"
+)
+(SLIDES / "slide_12_eda_chart4.md").write_text(
+    "# R&D Spend vs Price\n\n"
+    "![R&D spend vs price](../assets/charts/chart_04_rd_spend_stock.png)\n\n"
+    "- R&D spending rises steadily while year-end price fluctuates.\n"
+    "- Suggests long-term investment growth but no simple short-term pricing effect.\n"
+)
+(SLIDES / "slide_13_key_insights.md").write_text(
+    "# Key Insights\n"
+    + "\n".join([f"- {k}" for k in key_insights])
+    + "\n\n"
+    + "## Index (Terms)\n"
+    + "- WWDC: Apple’s annual Worldwide Developers Conference.\n"
+    + "- XLK: Technology sector ETF used as a proxy for the tech sector.\n"
+    + "- SPY: S&P 500 ETF used as a proxy for the overall market.\n"
+    + "- S&P 500: Broad US stock market index.\n"
+    + "- Guidance proxy: sentiment score during earnings weeks.\n"
+    + "- R&D spend: Apple’s reported research and development expenses.\n"
+    + "- AI acquisition count: number of AI-related acquisitions in a week.\n"
+    + "- AI event count: number of Apple/AI launch events in a week.\n"
+)
 if model_rows:
     def model_line(name, label):
         row = next((r for r in model_rows if r["model"] == name), None)
@@ -2067,10 +2560,9 @@ if model_rows:
         return f"{name} | {label} | {row['r2']:.3f} | {row['mae']:.3f}"
 
     lines = [
-        "Model comparison (weekly)",
-        "",
-        "Model | Feature set | R2 | MAE",
-        "--- | --- | --- | ---",
+        "# Model Comparison (Weekly)",
+        "| model | feature set | R2 | MAE |",
+        "| --- | --- | --- | --- |",
     ]
     line_a = model_line("A_trends_only", "AI search lags only")
     line_b = model_line("B_hardware_only", "Hardware search lags only")
@@ -2080,46 +2572,73 @@ if model_rows:
             lines.append(line)
     lines.append("")
     lines.append(
-        "Interpretation: negative R2 values indicate weak explanatory power and likely multicollinearity in the expanded feature set. Focus on descriptive insights, not prediction."
+        "- Interpretation: negative R2 values indicate weak explanatory power and likely multicollinearity in the expanded feature set."
     )
-    lines.append("Model/algorithm: Linear Regression with time-based 70/30 split; metrics R2 and MAE.")
-    (SLIDES / "slide_11_model_comparison.md").write_text("\n".join(lines))
+    lines.append("- Focus on descriptive insights, not prediction.")
+    lines.append("- Model: Linear Regression with time-based 70/30 split; metrics R2 and MAE.")
+    lines.append("- Why this model: simple, interpretable baseline to measure signal lift with limited weekly data.")
+    lines.append("")
+    lines.append("## Metrics (Quick Definitions)")
+    lines.append("- R2: How much of the return variation the model explains. 1.0 is perfect, 0.0 is no better than average, negative is worse than average.")
+    lines.append("- MAE: Average absolute prediction error. Lower is better.")
+    (SLIDES / "slide_14_model_comparison.md").write_text("\n".join(lines))
 else:
-    (SLIDES / "slide_11_model_comparison.md").write_text("Model comparison unavailable.")
-(SLIDES / "slide_12_conclusion.md").write_text(
-    "Conclusion:\n"
-    "- AI interest does not predict weekly AAPL returns on its own (near-zero correlation).\n"
-    "- Market and sector context dominates short-term movement (XLK/SPY are the strongest drivers).\n"
-    "- WWDC event windows show positive excess returns, indicating short-term sentiment impact.\n"
-    "- Earnings-week sentiment is small but visible; use it as context rather than a predictive signal."
+    (SLIDES / "slide_14_model_comparison.md").write_text("Model comparison unavailable.")
+(SLIDES / "slide_15_conclusion.md").write_text(
+    "# Conclusion\n"
+    "AI interest does not predict weekly AAPL returns on its own, with correlations near zero. "
+    "Market and sector context dominates short-term movement, with XLK and SPY as the strongest drivers. "
+    "WWDC event windows show positive excess returns, indicating short-term sentiment impact. "
+    "Earnings-week sentiment is small but visible and should be used as context rather than a predictive signal."
 )
-refs_text = df_to_csv_text(source_register[["source", "citation"]].drop_duplicates())
-libraries_line = "Python libraries: pandas, numpy, matplotlib, seaborn, scikit-learn, yfinance, pytrends."
-techniques_line = "Techniques: correlations, lag analysis, event study (CAR), linear regression, rolling volatility."
-(SLIDES / "slide_13_references.md").write_text(
-    "Sources:\n" + refs_text + "\n\n" + libraries_line + "\n" + techniques_line
+refs_text = df_to_markdown(source_register[["source", "citation"]].drop_duplicates())
+libraries_line = "- Python libraries: pandas, numpy, matplotlib, seaborn, scikit-learn, yfinance, pytrends."
+techniques_line = "- Techniques: correlations, lag analysis, event study (CAR), linear regression, rolling volatility."
+(SLIDES / "slide_16_references.md").write_text(
+    "# References\n" + refs_text + "\n\n" + libraries_line + "\n" + techniques_line
 )
-(SLIDES / "slide_14_sentiment_vs_returns.md").write_text(str(ASSETS / "chart_13_sentiment_vs_returns.png"))
-(SLIDES / "slide_15_fundamentals_vs_returns.md").write_text(str(ASSETS / "chart_14_fundamentals_vs_returns.png"))
-(SLIDES / "slide_16_earnings_surprise.md").write_text(str(ASSETS / "chart_15_earnings_surprise.png"))
+(SLIDES / "slide_17_sentiment_vs_returns.md").write_text(
+    "# Sentiment vs Returns\n\n"
+    "![News sentiment vs weekly returns](../assets/charts/chart_13_sentiment_vs_returns.png)\n\n"
+    "- News sentiment compared to weekly returns.\n"
+    "- Sentiment swings do not consistently match return moves.\n"
+)
+(SLIDES / "slide_18_fundamentals_vs_returns.md").write_text(
+    "# Fundamentals vs Returns\n\n"
+    "![Quarterly revenue vs AAPL price](../assets/charts/chart_14_fundamentals_vs_returns.png)\n\n"
+    "- Quarterly revenue (step series) alongside AAPL price.\n"
+    "- Price trends upward but often moves ahead of revenue changes.\n"
+)
+(SLIDES / "slide_19_earnings_surprise.md").write_text(
+    "# Earnings Surprise vs Returns\n\n"
+    "![Earnings surprise vs weekly returns](../assets/charts/chart_15_earnings_surprise.png)\n\n"
+    "- Earnings surprise scattered against weekly returns.\n"
+    "- Correlation is weak, so surprises are not a strong standalone driver.\n"
+)
 emp_raw = pd.read_csv(DATASETS / "apple_employee_count.csv")
 if "employees" in emp_raw.columns and "date" in emp_raw.columns:
     emp = emp_raw.copy()
     year_series = emp["date"].astype(str).str[-4:]
     emp["year"] = pd.to_numeric(year_series, errors="coerce")
     emp = emp.dropna(subset=["year"]).sort_values("year")
-    tail = emp.tail(6)[["year", "employees"]]
-    lines = ["Employees (context, latest years)", "year,employees"]
-    lines += [f"{int(r['year'])},{int(r['employees'])}" for _, r in tail.iterrows()]
-    (SLIDES / "slide_17_employees_context.md").write_text("\n".join(lines))
+    tail = emp.tail(6)[["year", "employees"]].copy()
+    tail["year"] = tail["year"].astype(int)
+    tail["employees"] = tail["employees"].astype(int)
+    lines = ["# Employees (Context)", df_to_markdown(tail[["year", "employees"]])]
+    (SLIDES / "slide_20_employees_context.md").write_text("\n".join(lines))
 else:
-    (SLIDES / "slide_17_employees_context.md").write_text("Employee count data unavailable.")
-(SLIDES / "slide_18_driver_ranking.md").write_text(str(ASSETS / "chart_16_driver_ranking.png"))
+    (SLIDES / "slide_20_employees_context.md").write_text("Employee count data unavailable.")
+(SLIDES / "slide_21_driver_ranking.md").write_text(
+    "# Driver Ranking\n\n"
+    "![Driver ranking](../assets/charts/chart_16_driver_ranking.png)\n\n"
+    "- Top correlations show which signals align most with returns.\n"
+    "- Market and sector returns dominate, while AI/search and other signals are smaller.\n"
+)
 
 # Speaker notes and QC
 (SLIDES / "speaker_notes.md").write_text(
-    "Speaker notes (summary)\n"
-    "- Emphasize strongest weekly drivers are market/sector (XLK, SPY), not AI search.\n"
+    "# Speaker Notes (Summary)\n"
+    "- Emphasize strongest weekly drivers are market and sector (XLK, SPY), not AI search.\n"
     "- Frame AI interest as a weak standalone signal; avoid predictive claims.\n"
     "- Highlight WWDC event-window excess returns as short-term sentiment impact.\n"
     "- Note earnings-week sentiment is small but visible; use as context.\n"
@@ -2134,12 +2653,14 @@ qc = pd.DataFrame(
 save_csv(qc, SLIDES / "presentation_qc_checklist.csv")
 
 # Rehearsal
-(SLIDES / "speaking_split.md").write_text("Assign slide ownership to team members.")
+(SLIDES / "speaking_split.md").write_text("# Speaking Split\nAssign slide ownership to team members.")
 rehearsal_log = pd.DataFrame(
     [{"run": 1, "date": TODAY, "duration_minutes": "", "notes": ""}]
 )
 save_csv(rehearsal_log, SLIDES / "rehearsal_log.csv")
-(SLIDES / "leaner_slide_deck_notes.md").write_text("Notes on trimming slide content if needed.")
+(SLIDES / "leaner_slide_deck_notes.md").write_text(
+    "# Leaner Slide Deck Notes\n- Notes on trimming slide content if needed."
+)
 (SLIDES / "qa_prep_notes.csv").write_text("question,answer\n")
 (SLIDES / "final_presentation_version.txt").write_text(f"Finalized on {TODAY}")
 
@@ -2184,8 +2705,10 @@ def resolve_output_path(output, phase=None):
         "acquisition windows table": ANALYSIS / "acquisition_windows.csv",
         "EDA chart 1": ASSETS / "chart_01_aapl_price_events.png",
         "EDA chart 2": ASSETS / "chart_02_dual_axis_search_price.png",
-        "EDA chart 3": ASSETS / "chart_03_correlation_heatmap.png",
-        "EDA chart 4": ASSETS / "chart_04_rd_spend_stock.png",
+        "EDA chart 3": ASSETS / "chart_17_ai_signals_overview.png",
+        "EDA chart 4": ASSETS / "chart_03_correlation_heatmap.png",
+        "EDA chart 5": ASSETS / "chart_03_core_heatmap.png",
+        "EDA chart 6": ASSETS / "chart_04_rd_spend_stock.png",
         "Volume chart": ASSETS / "chart_11_volume.png",
         "Returns distribution chart": ASSETS / "chart_12_returns_distribution.png",
         "Objective section": NOTEBOOKS / "01_eda.ipynb",
@@ -2211,16 +2734,19 @@ def resolve_output_path(output, phase=None):
         "Title slide complete": SLIDES / "slide_01_title.md",
         "Objective slide complete": SLIDES / "slide_02_objective.md",
         "Dataset table": SLIDES / "slide_03_dataset_overview.md",
-        "Data understanding slide": SLIDES / "slide_04_data_understanding.md",
-        "Cleaning slide": SLIDES / "slide_05_data_cleaning.md",
-        "EDA slide 1": SLIDES / "slide_06_eda_chart1.md",
-        "EDA slide 2": SLIDES / "slide_07_eda_chart2.md",
-        "EDA slide 3": SLIDES / "slide_08_eda_chart3.md",
-        "EDA slide 4": SLIDES / "slide_09_eda_chart4.md",
-        "Key insights slide": SLIDES / "slide_10_key_insights.md",
-        "Model slide": SLIDES / "slide_11_model_comparison.md",
-        "Conclusion slide": SLIDES / "slide_12_conclusion.md",
-        "References slide": SLIDES / "slide_13_references.md",
+        "AI investment proxies slide": SLIDES / "slide_04_ai_investment_proxies.md",
+        "Data understanding slide": SLIDES / "slide_05_data_understanding.md",
+        "Cleaning slide": SLIDES / "slide_06_data_cleaning.md",
+        "EDA slide 1": SLIDES / "slide_07_eda_chart1.md",
+        "EDA slide 2": SLIDES / "slide_08_eda_chart2.md",
+        "EDA slide 3": SLIDES / "slide_09_ai_signals_detail.md",
+        "EDA slide 4": SLIDES / "slide_10_eda_chart3.md",
+        "EDA slide 5": SLIDES / "slide_11_core_heatmap.md",
+        "EDA slide 6": SLIDES / "slide_12_eda_chart4.md",
+        "Key insights slide": SLIDES / "slide_13_key_insights.md",
+        "Model slide": SLIDES / "slide_14_model_comparison.md",
+        "Conclusion slide": SLIDES / "slide_15_conclusion.md",
+        "References slide": SLIDES / "slide_16_references.md",
         "Speaking split": SLIDES / "speaking_split.md",
     }
     if out in special_map:

@@ -24,3 +24,4 @@
 | apple_acquisitions_ai.csv | Wikipedia (curated) | 2018-01-01 to 2025-12-31 | event | Wikipedia | event data | 22 | 7 |
 | apple_rd_spending.csv | Apple Annual Reports / Macrotrends | 2015-01-01 to 2024-12-31 | annual | Apple reports | annual fundamentals | 10 | 5 |
 | key_events_timeline.csv | Manual curation | 2018-01-01 to 2025-12-31 | event | manual | event anchors | 24 | 4 |
+| apple_ai_investment_proxies.csv | Apple Annual Reports / Macrotrends + Wikipedia + Manual | 2015-09-30 to 2026-01-29 | mixed (annual + event) | Apple reports / Wikipedia / manual | AI investment proxies | 29 | 6 |

@@ -1,0 +1,30 @@
+date,item,category,amount_usd,amount_type,source
+2015-09-30,Apple R&D Spend,R&D,8070000000.0,reported,Apple Annual Reports / Macrotrends
+2016-09-30,Apple R&D Spend,R&D,10050000000.0,reported,Apple Annual Reports / Macrotrends
+2017-09-30,Apple R&D Spend,R&D,11580000000.0,reported,Apple Annual Reports / Macrotrends
+2018-09-24,Shazam,AI Acquisition,400000000.0,reported,Wikipedia (curated)
+2018-09-30,Apple R&D Spend,R&D,14240000000.0,reported,Apple Annual Reports / Macrotrends
+2019-02-15,PullString,AI Acquisition,30000000.0,reported,Wikipedia (curated)
+2019-06-25,Drive.ai,AI Acquisition,,NA,Wikipedia (curated)
+2019-09-30,Apple R&D Spend,R&D,16219999999.999998,reported,Apple Annual Reports / Macrotrends
+2020-01-15,Xnor.ai,AI Acquisition,200000000.0,reported,Wikipedia (curated)
+2020-04-03,Voysis,AI Acquisition,,NA,Wikipedia (curated)
+2020-05-14,NextVR,AI Acquisition,100000000.0,reported,Wikipedia (curated)
+2020-08-20,Camerai,AI Acquisition,,NA,Wikipedia (curated)
+2020-08-25,Spaces,AI Acquisition,,NA,Wikipedia (curated)
+2020-09-30,Apple R&D Spend,R&D,18750000000.0,reported,Apple Annual Reports / Macrotrends
+2021-01-15,Curious AI,AI Acquisition,,NA,Wikipedia (curated)
+2021-09-30,Apple R&D Spend,R&D,21910000000.0,reported,Apple Annual Reports / Macrotrends
+2022-02-07,AI Music,AI Acquisition,,NA,Wikipedia (curated)
+2022-09-30,Apple R&D Spend,R&D,26250000000.0,reported,Apple Annual Reports / Macrotrends
+2022-11-30,ChatGPT Launch,AI Event,,NA,Manual curation
+2023-02-06,Google Bard Announced,AI Event,,NA,Manual curation
+2023-03-14,GPT-4 Released,AI Event,,NA,Manual curation
+2023-06-05,Mira Labs,AI Acquisition,,NA,Wikipedia (curated)
+2023-07-18,Apple AI Research Paper,AI Event,,NA,Manual curation
+2023-09-30,Apple R&D Spend,R&D,29920000000.0,reported,Apple Annual Reports / Macrotrends
+2023-12-17,Datakalab,AI Acquisition,,NA,Wikipedia (curated)
+2024-03-14,DarwinAI,AI Acquisition,,NA,Wikipedia (curated)
+2024-06-10,Apple Intelligence WWDC,AI Event,,NA,Manual curation
+2024-09-09,iPhone 16 + AI Launch,AI Event,,NA,Manual curation
+2024-09-30,Apple R&D Spend,R&D,31370000000.0,reported,Apple Annual Reports / Macrotrends
